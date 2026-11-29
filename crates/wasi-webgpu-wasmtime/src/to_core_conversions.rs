@@ -975,7 +975,13 @@ impl ToCore<Result<wgpu_types::Limits, webgpu::RequestDeviceError>>
                 }
             }
 
-            Ok(limits)
+            // From the spec:
+            // > Let limits be a new supported limits object with the default limits as defined by the adapter.[[default feature level]].
+            // > For each (key, value) pair in descriptor.requiredLimits:
+            // >  1. If value is not undefined and value is better than limits[key]:
+            // >    1. Set limits[key] to value.
+            // https://www.w3.org/TR/webgpu/#a-new-device
+            Ok(limits.or_better_values_from(&wgpu_types::Limits::defaults()))
         }
 
         limits_record_to_core_limits(self)
