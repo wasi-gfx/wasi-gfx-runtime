@@ -2977,6 +2977,20 @@ impl<T: Send> webgpu::HostGpuWithStore<T> for crate::HasWasiWebGpuCtx {
         _gpu: Resource<webgpu::Gpu>,
         options: Option<webgpu::GpuRequestAdapterOptions>,
     ) -> wasmtime::Result<Option<Resource<webgpu::GpuAdapter>>> {
+        // From the spec:
+        // > All of the requirements in the following steps must be met.
+        // >  1. options.featureLevel must be a feature level string.
+        // > If any are unmet:
+        // >  1. Let adapter be null, issue the resolution steps on contentTimeline, and return.
+        // > If options.featureLevel is "compatibility":
+        // >  1. Set options.featureLevel to "compatibility" if the user agent chooses to support it, or "core" if not.
+        // https://www.w3.org/TR/webgpu/#dom-gpu-requestadapter
+        // wgpu has no compatibility mode, so "compatibility" is treated as "core".
+        let feature_level = options.as_ref().and_then(|o| o.feature_level.as_deref());
+        if !matches!(feature_level, None | Some("core" | "compatibility")) {
+            return Ok(None);
+        }
+
         accessor.with(|mut access: Access<'_, T, crate::HasWasiWebGpuCtx>| {
             let ctx = access.get();
             let apply_limit_buckets = ctx.options.apply_limit_buckets;
