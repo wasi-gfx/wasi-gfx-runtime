@@ -6,7 +6,7 @@ import { TestQuerySingleCase } from "./cts/src/common/internal/query/query";
 import { stringifyPublicParamsUniquely } from "./cts/src/common/internal/query/stringify_params";
 import { TestGroup, RunCase, IterableTest } from "./cts/src/common/internal/test_group";
 
-import { declareGlobals } from "@wasi-gfx/js-webgpu/globals";
+import { declareWebgpuGlobals } from "@wasi-gfx/js-webgpu/globals/webgpu";
 import type { CaseLog, CaseResult, CaseResultStatus, SpecResult, TestResult } from "wasi-gfx:webgpu-cts/cts-tests";
 
 const log = new Logger();
@@ -16,7 +16,7 @@ const webgpuQuery = parseQuery(query);
 let initialized = false;
 function ensureInit() {
     if (!initialized) {
-        declareGlobals();
+        declareWebgpuGlobals();
         initialized = true;
     }
 }
