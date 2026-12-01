@@ -1,6 +1,7 @@
 {
   "extends": "./cts/tsconfig.json",
   "compilerOptions": {
+    "rootDir": ".",
     "moduleResolution": "bundler",
     "typeRoots": ["./cts/node_modules", "./node_modules"],
     "types": [
