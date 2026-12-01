@@ -25,8 +25,8 @@ frame-buffer-wasmtime = { path = "crates/frame-buffer-wasmtime", version = "0.6.
 wasi-webgpu-wasmtime = { path = "crates/wasi-webgpu-wasmtime", version = "0.6.0" }
 
 clap = { version = "4.3", features = ["derive"] }
-wasmtime = ">=46, <=50"
-wasmtime-wasi = ">=46, <=50"
+wasmtime = ">=46, <=51"
+wasmtime-wasi = ">=46, <=51"
 anyhow = "1.0"
 winit = { version = "0.30", features = [ "android-native-activity" ] }
 wgpu-core = "30"
