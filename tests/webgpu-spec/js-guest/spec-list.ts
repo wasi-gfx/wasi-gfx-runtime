@@ -1,6 +1,7 @@
 import { g as api_operation_adapter_info } from './cts/src/webgpu/api/operation/adapter/info.spec';
 import { g as api_operation_adapter_requestAdapter } from './cts/src/webgpu/api/operation/adapter/requestAdapter.spec';
 import { g as api_operation_adapter_requestDevice } from './cts/src/webgpu/api/operation/adapter/requestDevice.spec';
+import { g as api_operation_buffers_createBindGroup } from './cts/src/webgpu/api/operation/buffers/createBindGroup.spec';
 import { g as api_operation_buffers_map } from './cts/src/webgpu/api/operation/buffers/map.spec';
 import { g as api_operation_buffers_map_ArrayBuffer } from './cts/src/webgpu/api/operation/buffers/map_ArrayBuffer.spec';
 import { g as api_operation_buffers_map_detach } from './cts/src/webgpu/api/operation/buffers/map_detach.spec';
@@ -11,9 +12,12 @@ import { g as api_operation_command_buffer_clearBuffer } from './cts/src/webgpu/
 import { g as api_operation_command_buffer_copyBufferToBuffer } from './cts/src/webgpu/api/operation/command_buffer/copyBufferToBuffer.spec';
 import { g as api_operation_command_buffer_copyTextureToTexture } from './cts/src/webgpu/api/operation/command_buffer/copyTextureToTexture.spec';
 import { g as api_operation_command_buffer_image_copy } from './cts/src/webgpu/api/operation/command_buffer/image_copy.spec';
+import { g as api_operation_command_buffer_programmable_immediate } from './cts/src/webgpu/api/operation/command_buffer/programmable/immediate.spec';
 import { g as api_operation_command_buffer_programmable_state_tracking } from './cts/src/webgpu/api/operation/command_buffer/programmable/state_tracking.spec';
 import { g as api_operation_command_buffer_queries_occlusionQuery } from './cts/src/webgpu/api/operation/command_buffer/queries/occlusionQuery.spec';
+import { g as api_operation_command_buffer_queries_timestampQuery } from './cts/src/webgpu/api/operation/command_buffer/queries/timestampQuery.spec';
 import { g as api_operation_command_buffer_render_dynamic_state } from './cts/src/webgpu/api/operation/command_buffer/render/dynamic_state.spec';
+import { g as api_operation_command_buffer_render_render_bundle } from './cts/src/webgpu/api/operation/command_buffer/render/render_bundle.spec';
 import { g as api_operation_command_buffer_render_state_tracking } from './cts/src/webgpu/api/operation/command_buffer/render/state_tracking.spec';
 import { g as api_operation_compute_basic } from './cts/src/webgpu/api/operation/compute/basic.spec';
 import { g as api_operation_compute_pipeline_entry_point_name } from './cts/src/webgpu/api/operation/compute_pipeline/entry_point_name.spec';
@@ -21,18 +25,21 @@ import { g as api_operation_compute_pipeline_overrides } from './cts/src/webgpu/
 import { g as api_operation_device_all_limits_and_features } from './cts/src/webgpu/api/operation/device/all_limits_and_features.spec';
 import { g as api_operation_device_lost } from './cts/src/webgpu/api/operation/device/lost.spec';
 import { g as api_operation_labels } from './cts/src/webgpu/api/operation/labels.spec';
+import { g as api_operation_limits_max_combined_limits } from './cts/src/webgpu/api/operation/limits/max_combined_limits.spec';
 import { g as api_operation_memory_sync_buffer_multiple_buffers } from './cts/src/webgpu/api/operation/memory_sync/buffer/multiple_buffers.spec';
 import { g as api_operation_memory_sync_buffer_single_buffer } from './cts/src/webgpu/api/operation/memory_sync/buffer/single_buffer.spec';
 import { g as api_operation_memory_sync_texture_readonly_depth_stencil } from './cts/src/webgpu/api/operation/memory_sync/texture/readonly_depth_stencil.spec';
 import { g as api_operation_memory_sync_texture_same_subresource } from './cts/src/webgpu/api/operation/memory_sync/texture/same_subresource.spec';
 import { g as api_operation_onSubmittedWorkDone } from './cts/src/webgpu/api/operation/onSubmittedWorkDone.spec';
 import { g as api_operation_pipeline_default_layout } from './cts/src/webgpu/api/operation/pipeline/default_layout.spec';
+import { g as api_operation_pipeline_pipeline_layout_created_with_null_bind_group_layout } from './cts/src/webgpu/api/operation/pipeline/pipeline_layout_created_with_null_bind_group_layout.spec';
 import { g as api_operation_queue_writeBuffer } from './cts/src/webgpu/api/operation/queue/writeBuffer.spec';
 import { g as api_operation_reflection } from './cts/src/webgpu/api/operation/reflection.spec';
 import { g as api_operation_render_pass_clear_value } from './cts/src/webgpu/api/operation/render_pass/clear_value.spec';
 import { g as api_operation_render_pass_resolve } from './cts/src/webgpu/api/operation/render_pass/resolve.spec';
 import { g as api_operation_render_pass_storeOp } from './cts/src/webgpu/api/operation/render_pass/storeOp.spec';
 import { g as api_operation_render_pass_storeop2 } from './cts/src/webgpu/api/operation/render_pass/storeop2.spec';
+import { g as api_operation_render_pass_transient_attachment } from './cts/src/webgpu/api/operation/render_pass/transient_attachment.spec';
 import { g as api_operation_render_pipeline_culling_tests } from './cts/src/webgpu/api/operation/render_pipeline/culling_tests.spec';
 import { g as api_operation_render_pipeline_overrides } from './cts/src/webgpu/api/operation/render_pipeline/overrides.spec';
 import { g as api_operation_render_pipeline_pipeline_output_targets } from './cts/src/webgpu/api/operation/render_pipeline/pipeline_output_targets.spec';
@@ -53,13 +60,12 @@ import { g as api_operation_resource_init_buffer } from './cts/src/webgpu/api/op
 import { g as api_operation_resource_init_texture_zero } from './cts/src/webgpu/api/operation/resource_init/texture_zero.spec';
 import { g as api_operation_sampling_anisotropy } from './cts/src/webgpu/api/operation/sampling/anisotropy.spec';
 import { g as api_operation_sampling_filter_mode } from './cts/src/webgpu/api/operation/sampling/filter_mode.spec';
-import { g as api_operation_sampling_lod_clamp } from './cts/src/webgpu/api/operation/sampling/lod_clamp.spec';
 import { g as api_operation_sampling_sampler_texture } from './cts/src/webgpu/api/operation/sampling/sampler_texture.spec';
 import { g as api_operation_shader_module_compilation_info } from './cts/src/webgpu/api/operation/shader_module/compilation_info.spec';
 import { g as api_operation_storage_texture_read_only } from './cts/src/webgpu/api/operation/storage_texture/read_only.spec';
 import { g as api_operation_storage_texture_read_write } from './cts/src/webgpu/api/operation/storage_texture/read_write.spec';
 import { g as api_operation_texture_view_format_reinterpretation } from './cts/src/webgpu/api/operation/texture_view/format_reinterpretation.spec';
-import { g as api_operation_texture_view_read } from './cts/src/webgpu/api/operation/texture_view/read.spec';
+import { g as api_operation_texture_view_texture_component_swizzle } from './cts/src/webgpu/api/operation/texture_view/texture_component_swizzle.spec';
 import { g as api_operation_texture_view_write } from './cts/src/webgpu/api/operation/texture_view/write.spec';
 import { g as api_operation_uncapturederror } from './cts/src/webgpu/api/operation/uncapturederror.spec';
 import { g as api_operation_vertex_state_correctness } from './cts/src/webgpu/api/operation/vertex_state/correctness.spec';
@@ -70,7 +76,10 @@ import { g as api_validation_buffer_mapping } from './cts/src/webgpu/api/validat
 import { g as api_validation_buffer_threading } from './cts/src/webgpu/api/validation/buffer/threading.spec';
 import { g as api_validation_capability_checks_features_clip_distances } from './cts/src/webgpu/api/validation/capability_checks/features/clip_distances.spec';
 import { g as api_validation_capability_checks_features_query_types } from './cts/src/webgpu/api/validation/capability_checks/features/query_types.spec';
+import { g as api_validation_capability_checks_features_texture_component_swizzle } from './cts/src/webgpu/api/validation/capability_checks/features/texture_component_swizzle.spec';
 import { g as api_validation_capability_checks_features_texture_formats } from './cts/src/webgpu/api/validation/capability_checks/features/texture_formats.spec';
+import { g as api_validation_capability_checks_features_texture_formats_tier1 } from './cts/src/webgpu/api/validation/capability_checks/features/texture_formats_tier1.spec';
+import { g as api_validation_capability_checks_features_texture_formats_tier2 } from './cts/src/webgpu/api/validation/capability_checks/features/texture_formats_tier2.spec';
 import { g as api_validation_capability_checks_limits_maxBindGroups } from './cts/src/webgpu/api/validation/capability_checks/limits/maxBindGroups.spec';
 import { g as api_validation_capability_checks_limits_maxBindGroupsPlusVertexBuffers } from './cts/src/webgpu/api/validation/capability_checks/limits/maxBindGroupsPlusVertexBuffers.spec';
 import { g as api_validation_capability_checks_limits_maxBindingsPerBindGroup } from './cts/src/webgpu/api/validation/capability_checks/limits/maxBindingsPerBindGroup.spec';
@@ -89,7 +98,11 @@ import { g as api_validation_capability_checks_limits_maxInterStageShaderVariabl
 import { g as api_validation_capability_checks_limits_maxSampledTexturesPerShaderStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxSampledTexturesPerShaderStage.spec';
 import { g as api_validation_capability_checks_limits_maxSamplersPerShaderStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxSamplersPerShaderStage.spec';
 import { g as api_validation_capability_checks_limits_maxStorageBufferBindingSize } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageBufferBindingSize.spec';
+import { g as api_validation_capability_checks_limits_maxStorageBuffersInFragmentStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageBuffersInFragmentStage.spec';
+import { g as api_validation_capability_checks_limits_maxStorageBuffersInVertexStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageBuffersInVertexStage.spec';
 import { g as api_validation_capability_checks_limits_maxStorageBuffersPerShaderStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageBuffersPerShaderStage.spec';
+import { g as api_validation_capability_checks_limits_maxStorageTexturesInFragmentStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageTexturesInFragmentStage.spec';
+import { g as api_validation_capability_checks_limits_maxStorageTexturesInVertexStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageTexturesInVertexStage.spec';
 import { g as api_validation_capability_checks_limits_maxStorageTexturesPerShaderStage } from './cts/src/webgpu/api/validation/capability_checks/limits/maxStorageTexturesPerShaderStage.spec';
 import { g as api_validation_capability_checks_limits_maxTextureArrayLayers } from './cts/src/webgpu/api/validation/capability_checks/limits/maxTextureArrayLayers.spec';
 import { g as api_validation_capability_checks_limits_maxTextureDimension1D } from './cts/src/webgpu/api/validation/capability_checks/limits/maxTextureDimension1D.spec';
@@ -110,6 +123,7 @@ import { g as api_validation_createSampler } from './cts/src/webgpu/api/validati
 import { g as api_validation_createTexture } from './cts/src/webgpu/api/validation/createTexture.spec';
 import { g as api_validation_createView } from './cts/src/webgpu/api/validation/createView.spec';
 import { g as api_validation_debugMarker } from './cts/src/webgpu/api/validation/debugMarker.spec';
+import { g as api_validation_dispatch } from './cts/src/webgpu/api/validation/dispatch.spec';
 import { g as api_validation_encoding_beginComputePass } from './cts/src/webgpu/api/validation/encoding/beginComputePass.spec';
 import { g as api_validation_encoding_beginRenderPass } from './cts/src/webgpu/api/validation/encoding/beginRenderPass.spec';
 import { g as api_validation_encoding_cmds_clearBuffer } from './cts/src/webgpu/api/validation/encoding/cmds/clearBuffer.spec';
@@ -128,10 +142,12 @@ import { g as api_validation_encoding_cmds_render_setVertexBuffer } from './cts/
 import { g as api_validation_encoding_cmds_render_state_tracking } from './cts/src/webgpu/api/validation/encoding/cmds/render/state_tracking.spec';
 import { g as api_validation_encoding_cmds_render_pass } from './cts/src/webgpu/api/validation/encoding/cmds/render_pass.spec';
 import { g as api_validation_encoding_cmds_setBindGroup } from './cts/src/webgpu/api/validation/encoding/cmds/setBindGroup.spec';
+import { g as api_validation_encoding_cmds_setImmediates } from './cts/src/webgpu/api/validation/encoding/cmds/setImmediates.spec';
 import { g as api_validation_encoding_createRenderBundleEncoder } from './cts/src/webgpu/api/validation/encoding/createRenderBundleEncoder.spec';
 import { g as api_validation_encoding_encoder_open_state } from './cts/src/webgpu/api/validation/encoding/encoder_open_state.spec';
 import { g as api_validation_encoding_encoder_state } from './cts/src/webgpu/api/validation/encoding/encoder_state.spec';
 import { g as api_validation_encoding_programmable_pipeline_bind_group_compat } from './cts/src/webgpu/api/validation/encoding/programmable/pipeline_bind_group_compat.spec';
+import { g as api_validation_encoding_programmable_pipeline_immediate } from './cts/src/webgpu/api/validation/encoding/programmable/pipeline_immediate.spec';
 import { g as api_validation_encoding_queries_begin_end } from './cts/src/webgpu/api/validation/encoding/queries/begin_end.spec';
 import { g as api_validation_encoding_queries_general } from './cts/src/webgpu/api/validation/encoding/queries/general.spec';
 import { g as api_validation_encoding_queries_resolveQuerySet } from './cts/src/webgpu/api/validation/encoding/queries/resolveQuerySet.spec';
@@ -145,6 +161,7 @@ import { g as api_validation_image_copy_layout_related } from './cts/src/webgpu/
 import { g as api_validation_image_copy_texture_related } from './cts/src/webgpu/api/validation/image_copy/texture_related.spec';
 import { g as api_validation_layout_shader_compat } from './cts/src/webgpu/api/validation/layout_shader_compat.spec';
 import { g as api_validation_non_filterable_texture } from './cts/src/webgpu/api/validation/non_filterable_texture.spec';
+import { g as api_validation_pipeline_immediates } from './cts/src/webgpu/api/validation/pipeline/immediates.spec';
 import { g as api_validation_query_set_create } from './cts/src/webgpu/api/validation/query_set/create.spec';
 import { g as api_validation_query_set_destroy } from './cts/src/webgpu/api/validation/query_set/destroy.spec';
 import { g as api_validation_queue_buffer_mapped } from './cts/src/webgpu/api/validation/queue/buffer_mapped.spec';
@@ -183,12 +200,15 @@ import { g as api_validation_texture_float32_filterable } from './cts/src/webgpu
 import { g as api_validation_texture_rg11b10ufloat_renderable } from './cts/src/webgpu/api/validation/texture/rg11b10ufloat_renderable.spec';
 import { g as compat_api_validation_createBindGroup } from './cts/src/webgpu/compat/api/validation/createBindGroup.spec';
 import { g as compat_api_validation_createBindGroupLayout } from './cts/src/webgpu/compat/api/validation/createBindGroupLayout.spec';
+import { g as compat_api_validation_createBindGroupLayout_limits } from './cts/src/webgpu/compat/api/validation/createBindGroupLayout_limits.spec';
+import { g as compat_api_validation_createPipelineLayout } from './cts/src/webgpu/compat/api/validation/createPipelineLayout.spec';
 import { g as compat_api_validation_encoding_cmds_copyTextureToBuffer } from './cts/src/webgpu/compat/api/validation/encoding/cmds/copyTextureToBuffer.spec';
 import { g as compat_api_validation_encoding_cmds_copyTextureToTexture } from './cts/src/webgpu/compat/api/validation/encoding/cmds/copyTextureToTexture.spec';
 import { g as compat_api_validation_encoding_programmable_pipeline_bind_group_compat } from './cts/src/webgpu/compat/api/validation/encoding/programmable/pipeline_bind_group_compat.spec';
 import { g as compat_api_validation_pipeline_creation } from './cts/src/webgpu/compat/api/validation/pipeline_creation.spec';
 import { g as compat_api_validation_render_pipeline_depth_stencil_state } from './cts/src/webgpu/compat/api/validation/render_pipeline/depth_stencil_state.spec';
 import { g as compat_api_validation_render_pipeline_fragment_state } from './cts/src/webgpu/compat/api/validation/render_pipeline/fragment_state.spec';
+import { g as compat_api_validation_render_pipeline_in_stage_limits } from './cts/src/webgpu/compat/api/validation/render_pipeline/in_stage_limits.spec';
 import { g as compat_api_validation_render_pipeline_unsupported_wgsl } from './cts/src/webgpu/compat/api/validation/render_pipeline/unsupported_wgsl.spec';
 import { g as compat_api_validation_render_pipeline_vertex_state } from './cts/src/webgpu/compat/api/validation/render_pipeline/vertex_state.spec';
 import { g as compat_api_validation_texture_createTexture } from './cts/src/webgpu/compat/api/validation/texture/createTexture.spec';
@@ -196,6 +216,7 @@ import { g as compat_api_validation_texture_cubeArray } from './cts/src/webgpu/c
 import { g as examples } from './cts/src/webgpu/examples.spec';
 import { g as idl_constants_flags } from './cts/src/webgpu/idl/constants/flags.spec';
 import { g as idl_constructable } from './cts/src/webgpu/idl/constructable.spec';
+import { g as idl_javascript } from './cts/src/webgpu/idl/javascript.spec';
 import { g as print_environment } from './cts/src/webgpu/print_environment.spec';
 import { g as shader_execution_expression_access_array_index } from './cts/src/webgpu/shader/execution/expression/access/array/index.spec';
 import { g as shader_execution_expression_access_matrix_index } from './cts/src/webgpu/shader/execution/expression/access/matrix/index.spec';
@@ -417,6 +438,7 @@ import { g as shader_execution_memory_model_barrier } from './cts/src/webgpu/sha
 import { g as shader_execution_memory_model_coherence } from './cts/src/webgpu/shader/execution/memory_model/coherence.spec';
 import { g as shader_execution_memory_model_texture_intra_invocation_coherence } from './cts/src/webgpu/shader/execution/memory_model/texture_intra_invocation_coherence.spec';
 import { g as shader_execution_memory_model_weak } from './cts/src/webgpu/shader/execution/memory_model/weak.spec';
+import { g as shader_execution_override } from './cts/src/webgpu/shader/execution/override.spec';
 import { g as shader_execution_padding } from './cts/src/webgpu/shader/execution/padding.spec';
 import { g as shader_execution_robust_access } from './cts/src/webgpu/shader/execution/robust_access.spec';
 import { g as shader_execution_robust_access_vertex } from './cts/src/webgpu/shader/execution/robust_access_vertex.spec';
@@ -432,9 +454,11 @@ import { g as shader_execution_statement_compound } from './cts/src/webgpu/shade
 import { g as shader_execution_statement_discard } from './cts/src/webgpu/shader/execution/statement/discard.spec';
 import { g as shader_execution_statement_increment_decrement } from './cts/src/webgpu/shader/execution/statement/increment_decrement.spec';
 import { g as shader_execution_statement_phony } from './cts/src/webgpu/shader/execution/statement/phony.spec';
+import { g as shader_execution_statement_swizzle_assignment } from './cts/src/webgpu/shader/execution/statement/swizzle_assignment.spec';
 import { g as shader_execution_value_init } from './cts/src/webgpu/shader/execution/value_init.spec';
 import { g as shader_execution_zero_init } from './cts/src/webgpu/shader/execution/zero_init.spec';
 import { g as shader_validation_const_assert_const_assert } from './cts/src/webgpu/shader/validation/const_assert/const_assert.spec';
+import { g as shader_validation_decl_assignment_statement } from './cts/src/webgpu/shader/validation/decl/assignment_statement.spec';
 import { g as shader_validation_decl_compound_statement } from './cts/src/webgpu/shader/validation/decl/compound_statement.spec';
 import { g as shader_validation_decl_const } from './cts/src/webgpu/shader/validation/decl/const.spec';
 import { g as shader_validation_decl_context_dependent_resolution } from './cts/src/webgpu/shader/validation/decl/context_dependent_resolution.spec';
@@ -583,6 +607,7 @@ import { g as shader_validation_extension_clip_distances } from './cts/src/webgp
 import { g as shader_validation_extension_dual_source_blending } from './cts/src/webgpu/shader/validation/extension/dual_source_blending.spec';
 import { g as shader_validation_extension_pointer_composite_access } from './cts/src/webgpu/shader/validation/extension/pointer_composite_access.spec';
 import { g as shader_validation_extension_readonly_and_readwrite_storage_textures } from './cts/src/webgpu/shader/validation/extension/readonly_and_readwrite_storage_textures.spec';
+import { g as shader_validation_extension_subgroup_size_control } from './cts/src/webgpu/shader/validation/extension/subgroup_size_control.spec';
 import { g as shader_validation_functions_alias_analysis } from './cts/src/webgpu/shader/validation/functions/alias_analysis.spec';
 import { g as shader_validation_functions_restrictions } from './cts/src/webgpu/shader/validation/functions/restrictions.spec';
 import { g as shader_validation_parse_attribute } from './cts/src/webgpu/shader/validation/parse/attribute.spec';
@@ -626,6 +651,7 @@ import { g as shader_validation_statement_phony } from './cts/src/webgpu/shader/
 import { g as shader_validation_statement_return } from './cts/src/webgpu/shader/validation/statement/return.spec';
 import { g as shader_validation_statement_statement_behavior } from './cts/src/webgpu/shader/validation/statement/statement_behavior.spec';
 import { g as shader_validation_statement_switch } from './cts/src/webgpu/shader/validation/statement/switch.spec';
+import { g as shader_validation_statement_swizzle_assignment } from './cts/src/webgpu/shader/validation/statement/swizzle_assignment.spec';
 import { g as shader_validation_statement_while } from './cts/src/webgpu/shader/validation/statement/while.spec';
 import { g as shader_validation_types_alias } from './cts/src/webgpu/shader/validation/types/alias.spec';
 import { g as shader_validation_types_array } from './cts/src/webgpu/shader/validation/types/array.spec';
@@ -650,6 +676,7 @@ import { g as web_platform_copyToTexture_ImageBitmap } from './cts/src/webgpu/we
 import { g as web_platform_copyToTexture_ImageData } from './cts/src/webgpu/web_platform/copyToTexture/ImageData.spec';
 import { g as web_platform_copyToTexture_canvas } from './cts/src/webgpu/web_platform/copyToTexture/canvas.spec';
 import { g as web_platform_copyToTexture_image } from './cts/src/webgpu/web_platform/copyToTexture/image.spec';
+import { g as web_platform_copyToTexture_image_file } from './cts/src/webgpu/web_platform/copyToTexture/image_file.spec';
 import { g as web_platform_copyToTexture_video } from './cts/src/webgpu/web_platform/copyToTexture/video.spec';
 import { g as web_platform_external_texture_video } from './cts/src/webgpu/web_platform/external_texture/video.spec';
 
@@ -658,6 +685,7 @@ export const specs = {
     api_operation_adapter_info,
     api_operation_adapter_requestAdapter,
     api_operation_adapter_requestDevice,
+    api_operation_buffers_createBindGroup,
     api_operation_buffers_map,
     api_operation_buffers_map_ArrayBuffer,
     api_operation_buffers_map_detach,
@@ -668,9 +696,12 @@ export const specs = {
     api_operation_command_buffer_copyBufferToBuffer,
     api_operation_command_buffer_copyTextureToTexture,
     api_operation_command_buffer_image_copy,
+    api_operation_command_buffer_programmable_immediate,
     api_operation_command_buffer_programmable_state_tracking,
     api_operation_command_buffer_queries_occlusionQuery,
+    api_operation_command_buffer_queries_timestampQuery,
     api_operation_command_buffer_render_dynamic_state,
+    api_operation_command_buffer_render_render_bundle,
     api_operation_command_buffer_render_state_tracking,
     api_operation_compute_basic,
     api_operation_compute_pipeline_entry_point_name,
@@ -678,18 +709,21 @@ export const specs = {
     api_operation_device_all_limits_and_features,
     api_operation_device_lost,
     api_operation_labels,
+    api_operation_limits_max_combined_limits,
     api_operation_memory_sync_buffer_multiple_buffers,
     api_operation_memory_sync_buffer_single_buffer,
     api_operation_memory_sync_texture_readonly_depth_stencil,
     api_operation_memory_sync_texture_same_subresource,
     api_operation_onSubmittedWorkDone,
     api_operation_pipeline_default_layout,
+    api_operation_pipeline_pipeline_layout_created_with_null_bind_group_layout,
     api_operation_queue_writeBuffer,
     api_operation_reflection,
     api_operation_render_pass_clear_value,
     api_operation_render_pass_resolve,
     api_operation_render_pass_storeOp,
     api_operation_render_pass_storeop2,
+    api_operation_render_pass_transient_attachment,
     api_operation_render_pipeline_culling_tests,
     api_operation_render_pipeline_overrides,
     api_operation_render_pipeline_pipeline_output_targets,
@@ -710,13 +744,12 @@ export const specs = {
     api_operation_resource_init_texture_zero,
     api_operation_sampling_anisotropy,
     api_operation_sampling_filter_mode,
-    api_operation_sampling_lod_clamp,
     api_operation_sampling_sampler_texture,
     api_operation_shader_module_compilation_info,
     api_operation_storage_texture_read_only,
     api_operation_storage_texture_read_write,
     api_operation_texture_view_format_reinterpretation,
-    api_operation_texture_view_read,
+    api_operation_texture_view_texture_component_swizzle,
     api_operation_texture_view_write,
     api_operation_uncapturederror,
     api_operation_vertex_state_correctness,
@@ -727,7 +760,10 @@ export const specs = {
     api_validation_buffer_threading,
     api_validation_capability_checks_features_clip_distances,
     api_validation_capability_checks_features_query_types,
+    api_validation_capability_checks_features_texture_component_swizzle,
     api_validation_capability_checks_features_texture_formats,
+    api_validation_capability_checks_features_texture_formats_tier1,
+    api_validation_capability_checks_features_texture_formats_tier2,
     api_validation_capability_checks_limits_maxBindGroups,
     api_validation_capability_checks_limits_maxBindGroupsPlusVertexBuffers,
     api_validation_capability_checks_limits_maxBindingsPerBindGroup,
@@ -746,7 +782,11 @@ export const specs = {
     api_validation_capability_checks_limits_maxSampledTexturesPerShaderStage,
     api_validation_capability_checks_limits_maxSamplersPerShaderStage,
     api_validation_capability_checks_limits_maxStorageBufferBindingSize,
+    api_validation_capability_checks_limits_maxStorageBuffersInFragmentStage,
+    api_validation_capability_checks_limits_maxStorageBuffersInVertexStage,
     api_validation_capability_checks_limits_maxStorageBuffersPerShaderStage,
+    api_validation_capability_checks_limits_maxStorageTexturesInFragmentStage,
+    api_validation_capability_checks_limits_maxStorageTexturesInVertexStage,
     api_validation_capability_checks_limits_maxStorageTexturesPerShaderStage,
     api_validation_capability_checks_limits_maxTextureArrayLayers,
     api_validation_capability_checks_limits_maxTextureDimension1D,
@@ -767,6 +807,7 @@ export const specs = {
     api_validation_createTexture,
     api_validation_createView,
     api_validation_debugMarker,
+    api_validation_dispatch,
     api_validation_encoding_beginComputePass,
     api_validation_encoding_beginRenderPass,
     api_validation_encoding_cmds_clearBuffer,
@@ -785,10 +826,12 @@ export const specs = {
     api_validation_encoding_cmds_render_state_tracking,
     api_validation_encoding_cmds_render_pass,
     api_validation_encoding_cmds_setBindGroup,
+    api_validation_encoding_cmds_setImmediates,
     api_validation_encoding_createRenderBundleEncoder,
     api_validation_encoding_encoder_open_state,
     api_validation_encoding_encoder_state,
     api_validation_encoding_programmable_pipeline_bind_group_compat,
+    api_validation_encoding_programmable_pipeline_immediate,
     api_validation_encoding_queries_begin_end,
     api_validation_encoding_queries_general,
     api_validation_encoding_queries_resolveQuerySet,
@@ -802,6 +845,7 @@ export const specs = {
     api_validation_image_copy_texture_related,
     api_validation_layout_shader_compat,
     api_validation_non_filterable_texture,
+    api_validation_pipeline_immediates,
     api_validation_query_set_create,
     api_validation_query_set_destroy,
     api_validation_queue_buffer_mapped,
@@ -840,12 +884,15 @@ export const specs = {
     api_validation_texture_rg11b10ufloat_renderable,
     compat_api_validation_createBindGroup,
     compat_api_validation_createBindGroupLayout,
+    compat_api_validation_createBindGroupLayout_limits,
+    compat_api_validation_createPipelineLayout,
     compat_api_validation_encoding_cmds_copyTextureToBuffer,
     compat_api_validation_encoding_cmds_copyTextureToTexture,
     compat_api_validation_encoding_programmable_pipeline_bind_group_compat,
     compat_api_validation_pipeline_creation,
     compat_api_validation_render_pipeline_depth_stencil_state,
     compat_api_validation_render_pipeline_fragment_state,
+    compat_api_validation_render_pipeline_in_stage_limits,
     compat_api_validation_render_pipeline_unsupported_wgsl,
     compat_api_validation_render_pipeline_vertex_state,
     compat_api_validation_texture_createTexture,
@@ -853,6 +900,7 @@ export const specs = {
     examples,
     idl_constants_flags,
     idl_constructable,
+    idl_javascript,
     print_environment,
     shader_execution_expression_access_array_index,
     shader_execution_expression_access_matrix_index,
@@ -1074,6 +1122,7 @@ export const specs = {
     shader_execution_memory_model_coherence,
     shader_execution_memory_model_texture_intra_invocation_coherence,
     shader_execution_memory_model_weak,
+    shader_execution_override,
     shader_execution_padding,
     shader_execution_robust_access,
     shader_execution_robust_access_vertex,
@@ -1089,9 +1138,11 @@ export const specs = {
     shader_execution_statement_discard,
     shader_execution_statement_increment_decrement,
     shader_execution_statement_phony,
+    shader_execution_statement_swizzle_assignment,
     shader_execution_value_init,
     shader_execution_zero_init,
     shader_validation_const_assert_const_assert,
+    shader_validation_decl_assignment_statement,
     shader_validation_decl_compound_statement,
     shader_validation_decl_const,
     shader_validation_decl_context_dependent_resolution,
@@ -1240,6 +1291,7 @@ export const specs = {
     shader_validation_extension_dual_source_blending,
     shader_validation_extension_pointer_composite_access,
     shader_validation_extension_readonly_and_readwrite_storage_textures,
+    shader_validation_extension_subgroup_size_control,
     shader_validation_functions_alias_analysis,
     shader_validation_functions_restrictions,
     shader_validation_parse_attribute,
@@ -1283,6 +1335,7 @@ export const specs = {
     shader_validation_statement_return,
     shader_validation_statement_statement_behavior,
     shader_validation_statement_switch,
+    shader_validation_statement_swizzle_assignment,
     shader_validation_statement_while,
     shader_validation_types_alias,
     shader_validation_types_array,
@@ -1307,6 +1360,7 @@ export const specs = {
     web_platform_copyToTexture_ImageData,
     web_platform_copyToTexture_canvas,
     web_platform_copyToTexture_image,
+    web_platform_copyToTexture_image_file,
     web_platform_copyToTexture_video,
     web_platform_external_texture_video
 };
