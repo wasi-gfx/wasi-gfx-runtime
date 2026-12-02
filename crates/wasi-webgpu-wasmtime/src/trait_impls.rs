@@ -578,7 +578,7 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
     }
 
     fn label(&mut self, _device: Resource<webgpu::GpuDevice>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-device.label")
     }
 
     fn set_label(
@@ -586,7 +586,7 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         _device: Resource<webgpu::GpuDevice>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-device.set-label")
     }
 
     fn push_error_scope(
@@ -810,11 +810,11 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         &mut self,
         _texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<Option<webgpu::GpuTextureViewDimension>> {
-        bail!("TODO:")
+        bail!("TODO: gpu-texture.texture-binding-view-dimension")
     }
 
     fn label(&mut self, _self_: Resource<webgpu::GpuTexture>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-texture.label")
     }
 
     fn set_label(
@@ -822,7 +822,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuTexture>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-texture.set-label")
     }
 
     fn drop(&mut self, texture: Resource<webgpu::GpuTexture>) -> wasmtime::Result<()> {
@@ -833,7 +833,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
 
 impl<'a> webgpu::HostGpuTextureView for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuTextureView>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-texture-view.label")
     }
 
     fn set_label(
@@ -841,7 +841,7 @@ impl<'a> webgpu::HostGpuTextureView for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuTextureView>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-texture-view.set-label")
     }
 
     fn drop(&mut self, view: Resource<webgpu::GpuTextureView>) -> wasmtime::Result<()> {
@@ -852,7 +852,7 @@ impl<'a> webgpu::HostGpuTextureView for WasiWebGpuCtx<'a> {
 
 impl<'a> webgpu::HostGpuCommandBuffer for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuCommandBuffer>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-command-buffer.label")
     }
 
     fn set_label(
@@ -860,7 +860,7 @@ impl<'a> webgpu::HostGpuCommandBuffer for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuCommandBuffer>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-command-buffer.set-label")
     }
 
     fn drop(&mut self, command_buffer: Resource<webgpu::GpuCommandBuffer>) -> wasmtime::Result<()> {
@@ -871,7 +871,7 @@ impl<'a> webgpu::HostGpuCommandBuffer for WasiWebGpuCtx<'a> {
 
 impl<'a> webgpu::HostGpuShaderModule for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuShaderModule>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-shader-module.label")
     }
 
     fn set_label(
@@ -879,7 +879,7 @@ impl<'a> webgpu::HostGpuShaderModule for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuShaderModule>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-shader-module.set-label")
     }
 
     fn drop(&mut self, shader: Resource<webgpu::GpuShaderModule>) -> wasmtime::Result<()> {
@@ -903,7 +903,7 @@ impl<T: Send> webgpu::HostGpuShaderModuleWithStore<T> for crate::HasWasiWebGpuCt
 
 impl<'a> webgpu::HostGpuRenderPipeline for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<RenderPipeline>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-pipeline.label")
     }
 
     fn set_label(
@@ -911,7 +911,7 @@ impl<'a> webgpu::HostGpuRenderPipeline for WasiWebGpuCtx<'a> {
         _self_: Resource<RenderPipeline>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-pipeline.set-label")
     }
 
     fn get_bind_group_layout(
@@ -1162,7 +1162,7 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
     }
 
     fn label(&mut self, _self_: Resource<webgpu::GpuQueue>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-queue.label")
     }
 
     fn set_label(
@@ -1170,7 +1170,7 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuQueue>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-queue.set-label")
     }
 
     fn drop(&mut self, queue: Resource<webgpu::GpuQueue>) -> wasmtime::Result<()> {
@@ -1418,7 +1418,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         _self_: Resource<CommandEncoder>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-command-encoder.set-label")
     }
 
     fn push_debug_group(
@@ -1603,7 +1603,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
     }
 
     fn label(&mut self, _self_: Resource<RenderPassEncoder>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-pass-encoder.label")
     }
 
     fn set_label(
@@ -1611,7 +1611,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         _self_: Resource<RenderPassEncoder>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-pass-encoder.set-label")
     }
 
     fn push_debug_group(
@@ -1802,7 +1802,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         _data_offset: Option<u64>,
         _data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-pass-encoder.set-immediates")
     }
 
     fn drop(&mut self, render_pass: Resource<RenderPassEncoder>) -> wasmtime::Result<()> {
@@ -1824,11 +1824,11 @@ impl<'a> webgpu::HostGpuUncapturedErrorEvent for WasiWebGpuCtx<'a> {
         &mut self,
         _self_: Resource<webgpu::GpuUncapturedErrorEvent>,
     ) -> wasmtime::Result<Resource<webgpu::GpuError>> {
-        bail!("TODO:")
+        bail!("TODO: gpu-uncaptured-error-event.error")
     }
 
     fn drop(&mut self, _error: Resource<webgpu::GpuUncapturedErrorEvent>) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-uncaptured-error-event.drop")
     }
 }
 // impl<'a> webgpu::HostGpuInternalError for WasiWebGpu<'a> {
@@ -1915,34 +1915,34 @@ impl<'a> webgpu::HostGpuCanvasContext for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuCanvasContext>,
         _configuration: webgpu::GpuCanvasConfiguration,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-canvas-context.configure")
     }
 
     fn get_configuration(
         &mut self,
         _self_: Resource<webgpu::GpuCanvasContext>,
     ) -> wasmtime::Result<Option<webgpu::GpuCanvasConfigurationOwned>> {
-        bail!("TODO:")
+        bail!("TODO: gpu-canvas-context.get-configuration")
     }
 
     fn unconfigure(&mut self, _self_: Resource<webgpu::GpuCanvasContext>) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-canvas-context.unconfigure")
     }
 
     fn get_current_texture(
         &mut self,
         _self_: Resource<webgpu::GpuCanvasContext>,
     ) -> wasmtime::Result<Resource<webgpu::GpuTexture>> {
-        bail!("TODO:")
+        bail!("TODO: gpu-canvas-context.get-current-texture")
     }
 
     fn drop(&mut self, _rep: Resource<webgpu::GpuCanvasContext>) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-canvas-context.drop")
     }
 }
 impl<'a> webgpu::HostGpuRenderBundle for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuRenderBundle>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-bundle.label")
     }
 
     fn set_label(
@@ -1950,7 +1950,7 @@ impl<'a> webgpu::HostGpuRenderBundle for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuRenderBundle>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-bundle.set-label")
     }
 
     fn drop(&mut self, _bundle: Resource<webgpu::GpuRenderBundle>) -> wasmtime::Result<()> {
@@ -2022,7 +2022,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         _self_: Resource<webgpu::GpuComputePassEncoder>,
     ) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-compute-pass-encoder.label")
     }
 
     fn set_label(
@@ -2030,7 +2030,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuComputePassEncoder>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-compute-pass-encoder.set-label")
     }
 
     fn push_debug_group(
@@ -2109,7 +2109,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         _data_offset: Option<u64>,
         _data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-compute-pass-encoder.set-immediates")
     }
 
     fn drop(
@@ -2229,7 +2229,7 @@ impl<'a> webgpu::HostGpuQuerySet for WasiWebGpuCtx<'a> {
     }
 
     fn label(&mut self, _self_: Resource<webgpu::GpuQuerySet>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-query-set.label")
     }
 
     fn set_label(
@@ -2237,7 +2237,7 @@ impl<'a> webgpu::HostGpuQuerySet for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuQuerySet>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-query-set.set-label")
     }
 
     fn drop(&mut self, _query_set: Resource<webgpu::GpuQuerySet>) -> wasmtime::Result<()> {
@@ -2270,7 +2270,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         _self_: Resource<webgpu::GpuRenderBundleEncoder>,
     ) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-bundle-encoder.label")
     }
 
     fn set_label(
@@ -2278,7 +2278,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuRenderBundleEncoder>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-bundle-encoder.set-label")
     }
 
     fn push_debug_group(
@@ -2549,7 +2549,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         _data_offset: Option<u64>,
         _data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-render-bundle-encoder.set-immediates")
     }
 
     fn drop(&mut self, encoder: Resource<webgpu::GpuRenderBundleEncoder>) -> wasmtime::Result<()> {
@@ -2559,7 +2559,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
 }
 impl<'a> webgpu::HostGpuComputePipeline for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuComputePipeline>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-compute-pipeline.label")
     }
 
     fn set_label(
@@ -2567,7 +2567,7 @@ impl<'a> webgpu::HostGpuComputePipeline for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuComputePipeline>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-compute-pipeline.set-label")
     }
 
     fn get_bind_group_layout(
@@ -2594,7 +2594,7 @@ impl<'a> webgpu::HostGpuComputePipeline for WasiWebGpuCtx<'a> {
 }
 impl<'a> webgpu::HostGpuBindGroup for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuBindGroup>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-bind-group.label")
     }
 
     fn set_label(
@@ -2602,7 +2602,7 @@ impl<'a> webgpu::HostGpuBindGroup for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuBindGroup>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-bind-group.set-label")
     }
 
     fn drop(&mut self, bind_group: Resource<webgpu::GpuBindGroup>) -> wasmtime::Result<()> {
@@ -2612,7 +2612,7 @@ impl<'a> webgpu::HostGpuBindGroup for WasiWebGpuCtx<'a> {
 }
 impl<'a> webgpu::HostGpuPipelineLayout for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuPipelineLayout>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-pipeline-layout.label")
     }
 
     fn set_label(
@@ -2620,7 +2620,7 @@ impl<'a> webgpu::HostGpuPipelineLayout for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuPipelineLayout>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-pipeline-layout.set-label")
     }
 
     fn drop(&mut self, layout: Resource<webgpu::GpuPipelineLayout>) -> wasmtime::Result<()> {
@@ -2630,7 +2630,7 @@ impl<'a> webgpu::HostGpuPipelineLayout for WasiWebGpuCtx<'a> {
 }
 impl<'a> webgpu::HostGpuBindGroupLayout for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuBindGroupLayout>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-bind-group-layout.label")
     }
 
     fn set_label(
@@ -2638,7 +2638,7 @@ impl<'a> webgpu::HostGpuBindGroupLayout for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuBindGroupLayout>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-bind-group-layout.set-label")
     }
 
     fn drop(&mut self, layout: Resource<webgpu::GpuBindGroupLayout>) -> wasmtime::Result<()> {
@@ -2649,7 +2649,7 @@ impl<'a> webgpu::HostGpuBindGroupLayout for WasiWebGpuCtx<'a> {
 
 impl<'a> webgpu::HostGpuSampler for WasiWebGpuCtx<'a> {
     fn label(&mut self, _self_: Resource<webgpu::GpuSampler>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-sampler.label")
     }
 
     fn set_label(
@@ -2657,7 +2657,7 @@ impl<'a> webgpu::HostGpuSampler for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuSampler>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-sampler.set-label")
     }
 
     fn drop(&mut self, sampler: Resource<webgpu::GpuSampler>) -> wasmtime::Result<()> {
@@ -2809,7 +2809,7 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
     }
 
     fn label(&mut self, _self_: Resource<webgpu::GpuBuffer>) -> wasmtime::Result<String> {
-        bail!("TODO:")
+        bail!("TODO: gpu-buffer.label")
     }
 
     fn set_label(
@@ -2817,7 +2817,7 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         _self_: Resource<webgpu::GpuBuffer>,
         _label: String,
     ) -> wasmtime::Result<()> {
-        bail!("TODO:")
+        bail!("TODO: gpu-buffer.set-label")
     }
 
     fn drop(&mut self, buffer: Resource<webgpu::GpuBuffer>) -> wasmtime::Result<()> {
@@ -3466,7 +3466,7 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<u32> {
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_buffers_in_vertex_stage)
-        bail!("TODO:")
+        bail!("TODO: gpu-supported-limits.max-storage-buffers-in-vertex-stage")
     }
 
     fn max_storage_buffers_in_fragment_stage(
@@ -3475,7 +3475,7 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<u32> {
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_buffers_in_fragment_stage)
-        bail!("TODO:")
+        bail!("TODO: gpu-supported-limits.max-storage-buffers-in-fragment-stage")
     }
 
     fn max_storage_textures_in_vertex_stage(
@@ -3484,7 +3484,7 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<u32> {
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_textures_in_vertex_stage)
-        bail!("TODO:")
+        bail!("TODO: gpu-supported-limits.max-storage-textures-in-vertex-stage")
     }
 
     fn max_storage_textures_in_fragment_stage(
@@ -3493,7 +3493,7 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<u32> {
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_textures_in_fragment_stage)
-        bail!("TODO:")
+        bail!("TODO: gpu-supported-limits.max-storage-textures-in-fragment-stage")
     }
 
     fn drop(&mut self, limits: Resource<webgpu::GpuSupportedLimits>) -> wasmtime::Result<()> {

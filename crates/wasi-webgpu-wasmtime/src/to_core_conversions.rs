@@ -476,8 +476,8 @@ impl ToCore<wasmtime::Result<wgpu_types::BindGroupLayoutEntry>>
                 (None, Some(sampler), None, None) => sampler.to_core(table),
                 (None, None, Some(texture), None) => texture.to_core(table),
                 (None, None, None, Some(storage_texture)) => storage_texture.to_core(table),
-                (None, None, None, None) => bail!("TODO:"),
-                _ => bail!("Can't have multiple ..."),
+                (None, None, None, None) => bail!("TODO: gpu-bind-group-layout-entry with none of buffer, sampler, texture, storage-texture set"),
+                _ => bail!("TODO: gpu-bind-group-layout-entry with more than one of buffer, sampler, texture, storage-texture set"),
             },
             // count is not present in WebGPU
             count: None,
