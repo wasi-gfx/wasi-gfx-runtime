@@ -206,7 +206,7 @@ pub(crate) async fn run_all_tests(
                 Ok(res) => res,
                 Err(err) => {
                     return SpecResultStatus::GuestTrapped(ErrorInfo {
-                        message: err.to_string(),
+                        message: format!("{err:#}"),
                         stack: None,
                     })
                 }
