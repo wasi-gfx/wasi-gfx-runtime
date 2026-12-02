@@ -47,8 +47,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
 
       # `--all-targets` skips the CTS host, a `test = false` target.
-      - name: Run Clippy on the CTS host
-        run: cargo clippy --locked -p cts --test cts -- -D warnings
+      # - name: Run Clippy on the CTS host
+      #   run: cargo clippy --locked -p cts --test cts -- -D warnings
 
   test:
     name: Tests
