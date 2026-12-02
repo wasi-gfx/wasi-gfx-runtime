@@ -1,0 +1,3692 @@
+{
+  "case_counts": {
+    "api_operation_adapter_info": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_adapter_requestAdapter": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 0
+    },
+    "api_operation_buffers_map": {
+      "passed": 55,
+      "warned": 0,
+      "failed": 92,
+      "skipped": 0
+    },
+    "api_operation_buffers_map_ArrayBuffer": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_operation_buffers_map_detach": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_operation_buffers_map_oom": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "api_operation_buffers_threading": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "api_operation_command_buffer_basic": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_clearBuffer": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_copyBufferToBuffer": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_programmable_state_tracking": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_queries_occlusionQuery": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 210,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_render_state_tracking": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_compute_basic": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_compute_pipeline_overrides": {
+      "passed": 47,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_device_all_limits_and_features": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_operation_device_lost": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_memory_sync_buffer_single_buffer": {
+      "passed": 260,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_memory_sync_texture_readonly_depth_stencil": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "api_operation_memory_sync_texture_same_subresource": {
+      "passed": 189,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "api_operation_onSubmittedWorkDone": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_operation_pipeline_default_layout": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 3
+    },
+    "api_operation_queue_writeBuffer": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 0
+    },
+    "api_operation_render_pass_clear_value": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 30,
+      "skipped": 4
+    },
+    "api_operation_render_pass_resolve": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_render_pass_storeOp": {
+      "passed": 70,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "api_operation_render_pass_storeop2": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_culling_tests": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_overrides": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_pipeline_output_targets": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_primitive_topology": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_sample_mask": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 68,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_vertex_only_render_pipeline": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    "api_operation_rendering_3d_texture_slices": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_rendering_basic": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_operation_rendering_color_target_state": {
+      "passed": 623,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_operation_rendering_depth": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 130,
+      "skipped": 0
+    },
+    "api_operation_rendering_depth_bias": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 13,
+      "skipped": 0
+    },
+    "api_operation_rendering_depth_clip_clamp": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 80,
+      "skipped": 0
+    },
+    "api_operation_rendering_draw": {
+      "passed": 786,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "api_operation_rendering_indirect_draw": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_rendering_stencil": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 188,
+      "skipped": 0
+    },
+    "api_operation_resource_init_buffer": {
+      "passed": 23,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_resource_init_texture_zero": {
+      "passed": 333,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "api_operation_sampling_anisotropy": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_sampling_filter_mode": {
+      "passed": 65,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_sampling_sampler_texture": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_shader_module_compilation_info": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "api_operation_storage_texture_read_only": {
+      "passed": 210,
+      "warned": 0,
+      "failed": 45,
+      "skipped": 0
+    },
+    "api_operation_storage_texture_read_write": {
+      "passed": 30,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_texture_view_format_reinterpretation": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_texture_view_read": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 3
+    },
+    "api_operation_texture_view_write": {
+      "passed": 146,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "api_operation_uncapturederror": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 2
+    },
+    "api_operation_vertex_state_correctness": {
+      "passed": 449,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_operation_vertex_state_index_format": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_buffer_create": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 20,
+      "skipped": 0
+    },
+    "api_validation_buffer_destroy": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_buffer_mapping": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 33,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_features_clip_distances": {
+      "passed": 304,
+      "warned": 0,
+      "failed": 64,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_features_query_types": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_features_texture_formats": {
+      "passed": 49,
+      "warned": 0,
+      "failed": 162,
+      "skipped": 546
+    },
+    "api_validation_capability_checks_limits_maxBindGroups": {
+      "passed": 63,
+      "warned": 0,
+      "failed": 38,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxBindGroupsPlusVertexBuffers": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 12
+    },
+    "api_validation_capability_checks_limits_maxBindingsPerBindGroup": {
+      "passed": 57,
+      "warned": 0,
+      "failed": 14,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxBufferSize": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxColorAttachmentBytesPerSample": {
+      "passed": 286,
+      "warned": 0,
+      "failed": 114,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeInvocationsPerWorkgroup": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeWorkgroupSizeX": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeWorkgroupSizeY": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeWorkgroupSizeZ": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeWorkgroupStorageSize": {
+      "passed": 370,
+      "warned": 0,
+      "failed": 370,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxComputeWorkgroupsPerDimension": {
+      "passed": 49,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxDynamicStorageBuffersPerPipelineLayout": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxDynamicUniformBuffersPerPipelineLayout": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 14,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxInterStageShaderVariables": {
+      "passed": 416,
+      "warned": 0,
+      "failed": 224,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxStorageBufferBindingSize": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxStorageBuffersPerShaderStage": {
+      "passed": 810,
+      "warned": 0,
+      "failed": 390,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxStorageTexturesPerShaderStage": {
+      "passed": 336,
+      "warned": 0,
+      "failed": 84,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxTextureArrayLayers": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxTextureDimension1D": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxTextureDimension2D": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 24
+    },
+    "api_validation_capability_checks_limits_maxTextureDimension3D": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxUniformBufferBindingSize": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxVertexAttributes": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxVertexBufferArrayStride": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxVertexBuffers": {
+      "passed": 33,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "api_validation_compute_pipeline": {
+      "passed": 214,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "api_validation_createBindGroup": {
+      "passed": 471,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_createBindGroupLayout": {
+      "passed": 113,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 237
+    },
+    "api_validation_createPipelineLayout": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_createSampler": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_createTexture": {
+      "passed": 1999,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 676
+    },
+    "api_validation_createView": {
+      "passed": 1155,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 1071
+    },
+    "api_validation_debugMarker": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_beginComputePass": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_encoding_beginRenderPass": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_clearBuffer": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_compute_pass": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_copyBufferToBuffer": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_copyTextureToTexture": {
+      "passed": 280,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 54
+    },
+    "api_validation_encoding_cmds_debug": {
+      "passed": 11,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_index_access": {
+      "passed": 34,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_render_dynamic_state": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_render_indirect_multi_draw": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 6
+    },
+    "api_validation_encoding_cmds_render_setPipeline": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_render_state_tracking": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "api_validation_encoding_queries_begin_end": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 1
+    },
+    "api_validation_encoding_queries_general": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 4
+    },
+    "api_validation_encoding_queries_resolveQuerySet": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_render_bundle": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 0
+    },
+    "api_validation_error_scope": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 29,
+      "skipped": 0
+    },
+    "api_validation_getBindGroupLayout": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "api_validation_gpu_external_texture_expiration": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 9
+    },
+    "api_validation_image_copy_buffer_related": {
+      "passed": 391,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 114
+    },
+    "api_validation_image_copy_buffer_texture_copies": {
+      "passed": 40,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_image_copy_layout_related": {
+      "passed": 1544,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 456
+    },
+    "api_validation_image_copy_texture_related": {
+      "passed": 1518,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 570
+    },
+    "api_validation_layout_shader_compat": {
+      "passed": 110,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_non_filterable_texture": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 32,
+      "skipped": 0
+    },
+    "api_validation_query_set_create": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_query_set_destroy": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_queue_buffer_mapped": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 0
+    },
+    "api_validation_queue_copyToTexture_CopyExternalImageToTexture": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 127
+    },
+    "api_validation_queue_destroyed_buffer": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_queue_destroyed_query_set": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 1
+    },
+    "api_validation_queue_destroyed_texture": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_queue_submit": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_queue_writeBuffer": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_queue_writeTexture": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pass_attachment_compatibility": {
+      "passed": 38,
+      "warned": 0,
+      "failed": 24,
+      "skipped": 0
+    },
+    "api_validation_render_pass_render_pass_descriptor": {
+      "passed": 105,
+      "warned": 0,
+      "failed": 20,
+      "skipped": 0
+    },
+    "api_validation_render_pass_resolve": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_depth_stencil_state": {
+      "passed": 1146,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 76
+    },
+    "api_validation_render_pipeline_float32_blendable": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_fragment_state": {
+      "passed": 3542,
+      "warned": 0,
+      "failed": 168,
+      "skipped": 76
+    },
+    "api_validation_render_pipeline_inter_stage": {
+      "passed": 78,
+      "warned": 0,
+      "failed": 14,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_misc": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_multisample_state": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_overrides": {
+      "passed": 156,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_primitive_state": {
+      "passed": 40,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_resource_compatibility": {
+      "passed": 123,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_shader_module": {
+      "passed": 9,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_render_pipeline_vertex_state": {
+      "passed": 679,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_resource_usages_buffer_in_pass_encoder": {
+      "passed": 149,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_resource_usages_buffer_in_pass_misc": {
+      "passed": 94,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_resource_usages_texture_in_pass_encoder": {
+      "passed": 617,
+      "warned": 0,
+      "failed": 14,
+      "skipped": 0
+    },
+    "api_validation_resource_usages_texture_in_render_common": {
+      "passed": 2760,
+      "warned": 0,
+      "failed": 48,
+      "skipped": 0
+    },
+    "api_validation_resource_usages_texture_in_render_misc": {
+      "passed": 152,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "api_validation_shader_module_entry_point": {
+      "passed": 36,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_shader_module_overrides": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_texture_bgra8unorm_storage": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
+    },
+    "api_validation_texture_destroy": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 18,
+      "skipped": 0
+    },
+    "api_validation_texture_float32_filterable": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_texture_rg11b10ufloat_renderable": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_createBindGroup": {
+      "passed": 62,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_createBindGroupLayout": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_encoding_cmds_copyTextureToBuffer": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 38
+    },
+    "compat_api_validation_encoding_cmds_copyTextureToTexture": {
+      "passed": 15,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 38
+    },
+    "compat_api_validation_encoding_programmable_pipeline_bind_group_compat": {
+      "passed": 66,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_render_pipeline_depth_stencil_state": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_render_pipeline_fragment_state": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_render_pipeline_unsupported_wgsl": {
+      "passed": 104,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_render_pipeline_vertex_state": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_texture_createTexture": {
+      "passed": 37,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 17
+    },
+    "compat_api_validation_texture_cubeArray": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "examples": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 3
+    },
+    "idl_constants_flags": {
+      "passed": 26,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "idl_constructable": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "print_environment": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_access_array_index": {
+      "passed": 88,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_access_matrix_index": {
+      "passed": 333,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_access_structure_index": {
+      "passed": 49,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_access_vector_components": {
+      "passed": 132,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_access_vector_index": {
+      "passed": 132,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_addition": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_comparison": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_division": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_matrix_addition": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_matrix_matrix_multiplication": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 27,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_matrix_scalar_multiplication": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 18,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_matrix_subtraction": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_matrix_vector_multiplication": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 18,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_multiplication": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_remainder": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_af_subtraction": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_ai_arithmetic": {
+      "passed": 50,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_ai_comparison": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_bitwise": {
+      "passed": 204,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 36
+    },
+    "shader_execution_expression_binary_bitwise_shift": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_bool_logical": {
+      "passed": 104,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_addition": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_comparison": {
+      "passed": 96,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_division": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_matrix_addition": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_matrix_matrix_multiplication": {
+      "passed": 144,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_matrix_scalar_multiplication": {
+      "passed": 108,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_matrix_subtraction": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_matrix_vector_multiplication": {
+      "passed": 84,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_multiplication": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_remainder": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f16_subtraction": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_addition": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_comparison": {
+      "passed": 96,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_division": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_matrix_addition": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_matrix_matrix_multiplication": {
+      "passed": 144,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_matrix_scalar_multiplication": {
+      "passed": 108,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_matrix_subtraction": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_matrix_vector_multiplication": {
+      "passed": 84,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_multiplication": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_remainder": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_f32_subtraction": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_i32_arithmetic": {
+      "passed": 340,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_i32_comparison": {
+      "passed": 96,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_u32_arithmetic": {
+      "passed": 340,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_binary_u32_comparison": {
+      "passed": 96,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_abs": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_acos": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_acosh": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_all": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_any": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_arrayLength": {
+      "passed": 303,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_asin": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_asinh": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atan": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atan2": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atanh": {
+      "passed": 28,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicAdd": {
+      "passed": 64,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicAnd": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicCompareExchangeWeak": {
+      "passed": 164,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicExchange": {
+      "passed": 256,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicLoad": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicMax": {
+      "passed": 64,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicMin": {
+      "passed": 64,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicOr": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicStore": {
+      "passed": 256,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicSub": {
+      "passed": 65,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_atomics_atomicXor": {
+      "passed": 128,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_bitcast": {
+      "passed": 276,
+      "warned": 0,
+      "failed": 182,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_ceil": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_clamp": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_cos": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_cosh": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_countLeadingZeros": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_countOneBits": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_countTrailingZeros": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_cross": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_degrees": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_determinant": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_distance": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dot": {
+      "passed": 51,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dot4I8Packed": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dot4U8Packed": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdx": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdxCoarse": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdxFine": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdy": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdyCoarse": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_dpdyFine": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_exp": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_exp2": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_extractBits": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_firstLeadingBit": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_firstTrailingBit": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_floor": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_fma": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_fract": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_frexp": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 48,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_fwidth": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_fwidthCoarse": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_fwidthFine": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_insertBits": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 8,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_inversesqrt": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_ldexp": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_length": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_log": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_log2": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_max": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_min": {
+      "passed": 68,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_modf": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 24,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_normalize": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack2x16float": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack2x16snorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack2x16unorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4x8snorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4x8unorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4xI8": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4xI8Clamp": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4xU8": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pack4xU8Clamp": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_pow": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_quadBroadcast": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 98
+    },
+    "shader_execution_expression_call_builtin_quadSwap": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 98
+    },
+    "shader_execution_expression_call_builtin_quantizeToF16": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_radians": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_reflect": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_reverseBits": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_round": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_saturate": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_select": {
+      "passed": 147,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 42
+    },
+    "shader_execution_expression_call_builtin_sign": {
+      "passed": 52,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_sin": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_sinh": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_smoothstep": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_sqrt": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_step": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_storageBarrier": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
+    },
+    "shader_execution_expression_call_builtin_subgroupAdd": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4018
+    },
+    "shader_execution_expression_call_builtin_subgroupAll": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 45
+    },
+    "shader_execution_expression_call_builtin_subgroupAny": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 45
+    },
+    "shader_execution_expression_call_builtin_subgroupBallot": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 25
+    },
+    "shader_execution_expression_call_builtin_subgroupBitwise": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 41
+    },
+    "shader_execution_expression_call_builtin_subgroupBroadcast": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 91
+    },
+    "shader_execution_expression_call_builtin_subgroupElect": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 172
+    },
+    "shader_execution_expression_call_builtin_subgroupMinMax": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 8120
+    },
+    "shader_execution_expression_call_builtin_subgroupMul": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4018
+    },
+    "shader_execution_expression_call_builtin_subgroupShuffle": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 220
+    },
+    "shader_execution_expression_call_builtin_tan": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_tanh": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_textureDimensions": {
+      "passed": 113,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 38
+    },
+    "shader_execution_expression_call_builtin_textureLoad": {
+      "passed": 780,
+      "warned": 0,
+      "failed": 96,
+      "skipped": 231
+    },
+    "shader_execution_expression_call_builtin_textureNumLayers": {
+      "passed": 40,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_textureNumLevels": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_textureNumSamples": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_textureSampleBaseClampToEdge": {
+      "passed": 54,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 54
+    },
+    "shader_execution_expression_call_builtin_textureStore": {
+      "passed": 193,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_texture_utils": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 39,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_transpose": {
+      "passed": 54,
+      "warned": 0,
+      "failed": 27,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_trunc": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack2x16float": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack2x16snorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack2x16unorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack4x8snorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack4x8unorm": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack4xI8": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_unpack4xU8": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_builtin_workgroupBarrier": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
+    },
+    "shader_execution_expression_call_builtin_workgroupUniformLoad": {
+      "passed": 28,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_call_user_ptr_params": {
+      "passed": 36,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 67
+    },
+    "shader_execution_expression_constructor_non_zero": {
+      "passed": 2118,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 112
+    },
+    "shader_execution_expression_constructor_zero_value": {
+      "passed": 85,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_precedence": {
+      "passed": 148,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_address_of_and_indirection": {
+      "passed": 780,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_af_arithmetic": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_af_assignment": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_ai_arithmetic": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_ai_assignment": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_ai_complement": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_bool_conversion": {
+      "passed": 80,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_bool_logical": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_f16_arithmetic": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_f16_conversion": {
+      "passed": 169,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_f32_arithmetic": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_f32_conversion": {
+      "passed": 169,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_i32_arithmetic": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_i32_complement": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_i32_conversion": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_u32_complement": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_expression_unary_u32_conversion": {
+      "passed": 72,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "shader_execution_float_parse": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_call": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_complex": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_eval_order": {
+      "passed": 36,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_for": {
+      "passed": 26,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_if": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_loop": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_phony": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_return": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_switch": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_flow_control_while": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_limits": {
+      "passed": 26,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_memory_layout": {
+      "passed": 740,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 25
+    },
+    "shader_execution_memory_model_adjacent": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_memory_model_atomicity": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_memory_model_barrier": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 15
+    },
+    "shader_execution_memory_model_coherence": {
+      "passed": 27,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_memory_model_texture_intra_invocation_coherence": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_memory_model_weak": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_padding": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_robust_access": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 486,
+      "skipped": 0
+    },
+    "shader_execution_robust_access_vertex": {
+      "passed": 314,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "shader_execution_shader_io_compute_builtins": {
+      "passed": 24,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 62
+    },
+    "shader_execution_shader_io_fragment_builtins": {
+      "passed": 180,
+      "warned": 0,
+      "failed": 32,
+      "skipped": 22
+    },
+    "shader_execution_shader_io_shared_structs": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_shader_io_user_io": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_shader_io_vertex_builtins": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_shader_io_workgroup_size": {
+      "passed": 102,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 378
+    },
+    "shader_execution_shadow": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_execution_stage": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_statement_compound": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_statement_discard": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_statement_increment_decrement": {
+      "passed": 17,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_statement_phony": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_value_init": {
+      "passed": 66,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_zero_init": {
+      "passed": 348,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_const_assert_const_assert": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_compound_statement": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_const": {
+      "passed": 54,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_context_dependent_resolution": {
+      "passed": 64,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    "shader_validation_decl_let": {
+      "passed": 29,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_override": {
+      "passed": 40,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_var": {
+      "passed": 783,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_validation_expression_access_array": {
+      "passed": 57,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "shader_validation_expression_access_matrix": {
+      "passed": 27,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "shader_validation_expression_access_structure": {
+      "passed": 9,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_access_vector": {
+      "passed": 44,
+      "warned": 0,
+      "failed": 40,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_add_sub_mul": {
+      "passed": 904,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_and_or_xor": {
+      "passed": 826,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_bitwise_shift": {
+      "passed": 982,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_comparison": {
+      "passed": 476,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_div_rem": {
+      "passed": 864,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_parse": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_binary_short_circuiting_and_or": {
+      "passed": 827,
+      "warned": 0,
+      "failed": 29,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_abs": {
+      "passed": 57,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_acos": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_acosh": {
+      "passed": 38,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_all": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_any": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_arrayLength": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_asin": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_asinh": {
+      "passed": 54,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_atan": {
+      "passed": 54,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_atan2": {
+      "passed": 120,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_atanh": {
+      "passed": 58,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_atomics": {
+      "passed": 132,
+      "warned": 0,
+      "failed": 22,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_barriers": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_bitcast": {
+      "passed": 138,
+      "warned": 0,
+      "failed": 106,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_ceil": {
+      "passed": 52,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_clamp": {
+      "passed": 162,
+      "warned": 0,
+      "failed": 64,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_cos": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_cosh": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_countLeadingZeros": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_countOneBits": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_countTrailingZeros": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_cross": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_degrees": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_derivatives": {
+      "passed": 218,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_determinant": {
+      "passed": 34,
+      "warned": 0,
+      "failed": 14,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_distance": {
+      "passed": 38,
+      "warned": 0,
+      "failed": 15,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_dot": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_dot4I8Packed": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_dot4U8Packed": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_exp": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_exp2": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_extractBits": {
+      "passed": 33,
+      "warned": 0,
+      "failed": 20,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_faceForward": {
+      "passed": 40,
+      "warned": 0,
+      "failed": 19,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_firstLeadingBit": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_firstTrailingBit": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_floor": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_fma": {
+      "passed": 50,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_fract": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_frexp": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 25,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_insertBits": {
+      "passed": 89,
+      "warned": 0,
+      "failed": 28,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_inverseSqrt": {
+      "passed": 25,
+      "warned": 0,
+      "failed": 16,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_ldexp": {
+      "passed": 43,
+      "warned": 0,
+      "failed": 57,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_length": {
+      "passed": 46,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_log": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_log2": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_max": {
+      "passed": 53,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_min": {
+      "passed": 53,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_mix": {
+      "passed": 39,
+      "warned": 0,
+      "failed": 20,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_modf": {
+      "passed": 27,
+      "warned": 0,
+      "failed": 25,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_normalize": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack2x16float": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 11,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack2x16snorm": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack2x16unorm": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack4x8snorm": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack4x8unorm": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_pack4xI8": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_pack4xI8Clamp": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_pack4xU8": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_pack4xU8Clamp": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_pow": {
+      "passed": 65,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_quadBroadcast": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 477
+    },
+    "shader_validation_expression_call_builtin_quadSwap": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1794
+    },
+    "shader_validation_expression_call_builtin_quantizeToF16": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 13,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_radians": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_reflect": {
+      "passed": 12,
+      "warned": 0,
+      "failed": 19,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_refract": {
+      "passed": 65,
+      "warned": 0,
+      "failed": 24,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_reverseBits": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_round": {
+      "passed": 52,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_saturate": {
+      "passed": 52,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_select": {
+      "passed": 843,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_sign": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_sin": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_sinh": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_smoothstep": {
+      "passed": 78,
+      "warned": 0,
+      "failed": 76,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_sqrt": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_step": {
+      "passed": 53,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_subgroupAdd": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 443
+    },
+    "shader_validation_expression_call_builtin_subgroupAnyAll": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 116
+    },
+    "shader_validation_expression_call_builtin_subgroupBallot": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 58
+    },
+    "shader_validation_expression_call_builtin_subgroupBitwise": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1794
+    },
+    "shader_validation_expression_call_builtin_subgroupBroadcast": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 477
+    },
+    "shader_validation_expression_call_builtin_subgroupBroadcastFirst": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 438
+    },
+    "shader_validation_expression_call_builtin_subgroupElect": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 58
+    },
+    "shader_validation_expression_call_builtin_subgroupMinMax": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1196
+    },
+    "shader_validation_expression_call_builtin_subgroupMul": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 443
+    },
+    "shader_validation_expression_call_builtin_subgroupShuffle": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2517
+    },
+    "shader_validation_expression_call_builtin_tan": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_tanh": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureDimensions": {
+      "passed": 784,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureGather": {
+      "passed": 2056,
+      "warned": 0,
+      "failed": 22,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureGatherCompare": {
+      "passed": 620,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureLoad": {
+      "passed": 976,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureNumLayers": {
+      "passed": 170,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureNumLevels": {
+      "passed": 310,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureNumSamples": {
+      "passed": 86,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSample": {
+      "passed": 1327,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleBaseClampToEdge": {
+      "passed": 137,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleBias": {
+      "passed": 696,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleCompare": {
+      "passed": 516,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleCompareLevel": {
+      "passed": 480,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleGrad": {
+      "passed": 839,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureSampleLevel": {
+      "passed": 1041,
+      "warned": 0,
+      "failed": 12,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_textureStore": {
+      "passed": 280,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_transpose": {
+      "passed": 465,
+      "warned": 0,
+      "failed": 74,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_trunc": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack2x16float": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack2x16snorm": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack2x16unorm": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack4x8snorm": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack4x8unorm": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_unpack4xI8": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_unpack4xU8": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 2
+    },
+    "shader_validation_expression_call_builtin_value_constructor": {
+      "passed": 483,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_call_builtin_workgroupUniformLoad": {
+      "passed": 22,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "shader_validation_expression_early_evaluation": {
+      "passed": 11,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_add_sub": {
+      "passed": 230,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_and_or_xor": {
+      "passed": 384,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_bitwise_shift": {
+      "passed": 256,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_comparison": {
+      "passed": 384,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_div_rem": {
+      "passed": 256,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_matrix_mul": {
+      "passed": 371,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_overload_resolution": {
+      "passed": 115,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_precedence": {
+      "passed": 233,
+      "warned": 0,
+      "failed": 74,
+      "skipped": 0
+    },
+    "shader_validation_expression_unary_address_of_and_indirection": {
+      "passed": 172,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_unary_arithmetic_negation": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_unary_bitwise_complement": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_expression_unary_logical_negation": {
+      "passed": 48,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_extension_clip_distances": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_extension_dual_source_blending": {
+      "passed": 313,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_extension_pointer_composite_access": {
+      "passed": 28,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_extension_readonly_and_readwrite_storage_textures": {
+      "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_functions_alias_analysis": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 620
+    },
+    "shader_validation_functions_restrictions": {
+      "passed": 257,
+      "warned": 0,
+      "failed": 60,
+      "skipped": 0
+    },
+    "shader_validation_parse_attribute": {
+      "passed": 38,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_parse_blankspace": {
+      "passed": 18,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_parse_comments": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_parse_diagnostic": {
+      "passed": 161,
+      "warned": 0,
+      "failed": 159,
+      "skipped": 0
+    },
+    "shader_validation_parse_enable": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 3
+    },
+    "shader_validation_parse_identifiers": {
+      "passed": 2531,
+      "warned": 0,
+      "failed": 10,
+      "skipped": 0
+    },
+    "shader_validation_parse_literal": {
+      "passed": 216,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_validation_parse_must_use": {
+      "passed": 37,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_parse_requires": {
+      "passed": 19,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_parse_semicolon": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_parse_shadow_builtins": {
+      "passed": 26,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_parse_source": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_align": {
+      "passed": 292,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 4
+    },
+    "shader_validation_shader_io_binding": {
+      "passed": 21,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_builtins": {
+      "passed": 585,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 120
+    },
+    "shader_validation_shader_io_entry_point": {
+      "passed": 15,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_group": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_group_and_binding": {
+      "passed": 445,
+      "warned": 0,
+      "failed": 67,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_id": {
+      "passed": 31,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_interpolate": {
+      "passed": 653,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 49
+    },
+    "shader_validation_shader_io_invariant": {
+      "passed": 62,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_layout_constraints": {
+      "passed": 100,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_locations": {
+      "passed": 235,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_pipeline_stage": {
+      "passed": 67,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_size": {
+      "passed": 36,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_shader_io_workgroup_size": {
+      "passed": 50,
+      "warned": 0,
+      "failed": 7,
+      "skipped": 0
+    },
+    "shader_validation_statement_break": {
+      "passed": 14,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_break_if": {
+      "passed": 41,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_compound": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_const_assert": {
+      "passed": 10,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_continue": {
+      "passed": 19,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "shader_validation_statement_continuing": {
+      "passed": 39,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_discard": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_for": {
+      "passed": 58,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_statement_if": {
+      "passed": 88,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_increment_decrement": {
+      "passed": 222,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_loop": {
+      "passed": 45,
+      "warned": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "shader_validation_statement_phony": {
+      "passed": 62,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_return": {
+      "passed": 275,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_statement_behavior": {
+      "passed": 55,
+      "warned": 0,
+      "failed": 9,
+      "skipped": 0
+    },
+    "shader_validation_statement_switch": {
+      "passed": 88,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_statement_while": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_types_alias": {
+      "passed": 87,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_types_array": {
+      "passed": 58,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 5
+    },
+    "shader_validation_types_atomics": {
+      "passed": 43,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_types_enumerant": {
+      "passed": 32,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_types_matrix": {
+      "passed": 99,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_types_pointer": {
+      "passed": 185,
+      "warned": 0,
+      "failed": 5,
+      "skipped": 0
+    },
+    "shader_validation_types_ref": {
+      "passed": 56,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_types_struct": {
+      "passed": 53,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_types_textures": {
+      "passed": 683,
+      "warned": 0,
+      "failed": 103,
+      "skipped": 0
+    },
+    "shader_validation_types_vector": {
+      "passed": 43,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_uniformity_uniformity": {
+      "passed": 166,
+      "warned": 0,
+      "failed": 267,
+      "skipped": 14
+    },
+    "util_texture_color_space_conversions": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "util_texture_texel_data": {
+      "passed": 31,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "util_texture_texture_ok": {
+      "passed": 8,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web_platform_canvas_configure": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 236
+    },
+    "web_platform_canvas_context_creation": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 2
+    },
+    "web_platform_canvas_getCurrentTexture": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 15
+    },
+    "web_platform_canvas_getPreferredCanvasFormat": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web_platform_canvas_readbackFromWebGPUCanvas": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 149
+    },
+    "web_platform_copyToTexture_ImageBitmap": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 448,
+      "skipped": 224
+    },
+    "web_platform_copyToTexture_ImageData": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 56,
+      "skipped": 0
+    },
+    "web_platform_copyToTexture_canvas": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1040
+    },
+    "web_platform_copyToTexture_image": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 58
+    },
+    "web_platform_copyToTexture_video": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 112
+    },
+    "web_platform_external_texture_video": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 146
+    }
+  },
+  "runtime_trapped_specs": [
+    "api_operation_memory_sync_buffer_multiple_buffers",
+    "api_validation_encoding_cmds_render_indirect_draw"
+  ]
+}

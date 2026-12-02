@@ -1,3 +1,5 @@
+use wasmtime::bail;
+
 use crate::wasi::webgpu::webgpu;
 
 impl From<webgpu::GpuPowerPreference> for wgpu_types::PowerPreference {
@@ -11,9 +13,12 @@ impl From<webgpu::GpuPowerPreference> for wgpu_types::PowerPreference {
     }
 }
 
-impl From<wgpu_types::TextureFormat> for webgpu::GpuTextureFormat {
-    fn from(value: wgpu_types::TextureFormat) -> Self {
-        match value {
+// fallible since wgpu has native-only formats that WebGPU doesn't support
+impl TryFrom<wgpu_types::TextureFormat> for webgpu::GpuTextureFormat {
+    type Error = wasmtime::Error;
+
+    fn try_from(value: wgpu_types::TextureFormat) -> Result<Self, Self::Error> {
+        Ok(match value {
             wgpu_types::TextureFormat::Bgra8UnormSrgb => webgpu::GpuTextureFormat::Bgra8unormSrgb,
             wgpu_types::TextureFormat::R8Unorm => webgpu::GpuTextureFormat::R8unorm,
             wgpu_types::TextureFormat::R8Snorm => webgpu::GpuTextureFormat::R8snorm,
@@ -31,7 +36,9 @@ impl From<wgpu_types::TextureFormat> for webgpu::GpuTextureFormat {
             wgpu_types::TextureFormat::R32Uint => webgpu::GpuTextureFormat::R32uint,
             wgpu_types::TextureFormat::R32Sint => webgpu::GpuTextureFormat::R32sint,
             wgpu_types::TextureFormat::R32Float => webgpu::GpuTextureFormat::R32float,
-            wgpu_types::TextureFormat::R64Uint => todo!(),
+            wgpu_types::TextureFormat::R64Uint => {
+                bail!("{value:?} not supported")
+            }
             wgpu_types::TextureFormat::Rg16Uint => webgpu::GpuTextureFormat::Rg16uint,
             wgpu_types::TextureFormat::Rg16Sint => webgpu::GpuTextureFormat::Rg16sint,
             wgpu_types::TextureFormat::Rg16Unorm => webgpu::GpuTextureFormat::Rg16unorm,
@@ -106,10 +113,47 @@ impl From<wgpu_types::TextureFormat> for webgpu::GpuTextureFormat {
             wgpu_types::TextureFormat::EacR11Snorm => webgpu::GpuTextureFormat::EacR11snorm,
             wgpu_types::TextureFormat::EacRg11Unorm => webgpu::GpuTextureFormat::EacRg11unorm,
             wgpu_types::TextureFormat::EacRg11Snorm => webgpu::GpuTextureFormat::EacRg11snorm,
-            wgpu_types::TextureFormat::Astc { .. } => todo!(),
-            wgpu_types::TextureFormat::NV12 => todo!(),
-            wgpu_types::TextureFormat::P010 => todo!(),
-        }
+            wgpu_types::TextureFormat::Astc { block, channel } => match channel {
+                wgpu_types::AstcChannel::Unorm => match block {
+                    wgpu_types::AstcBlock::B4x4 => webgpu::GpuTextureFormat::Astc4x4Unorm,
+                    wgpu_types::AstcBlock::B5x4 => webgpu::GpuTextureFormat::Astc5x4Unorm,
+                    wgpu_types::AstcBlock::B5x5 => webgpu::GpuTextureFormat::Astc5x5Unorm,
+                    wgpu_types::AstcBlock::B6x5 => webgpu::GpuTextureFormat::Astc6x5Unorm,
+                    wgpu_types::AstcBlock::B6x6 => webgpu::GpuTextureFormat::Astc6x6Unorm,
+                    wgpu_types::AstcBlock::B8x5 => webgpu::GpuTextureFormat::Astc8x5Unorm,
+                    wgpu_types::AstcBlock::B8x6 => webgpu::GpuTextureFormat::Astc8x6Unorm,
+                    wgpu_types::AstcBlock::B8x8 => webgpu::GpuTextureFormat::Astc8x8Unorm,
+                    wgpu_types::AstcBlock::B10x5 => webgpu::GpuTextureFormat::Astc10x5Unorm,
+                    wgpu_types::AstcBlock::B10x6 => webgpu::GpuTextureFormat::Astc10x6Unorm,
+                    wgpu_types::AstcBlock::B10x8 => webgpu::GpuTextureFormat::Astc10x8Unorm,
+                    wgpu_types::AstcBlock::B10x10 => webgpu::GpuTextureFormat::Astc10x10Unorm,
+                    wgpu_types::AstcBlock::B12x10 => webgpu::GpuTextureFormat::Astc12x10Unorm,
+                    wgpu_types::AstcBlock::B12x12 => webgpu::GpuTextureFormat::Astc12x12Unorm,
+                },
+                wgpu_types::AstcChannel::UnormSrgb => match block {
+                    wgpu_types::AstcBlock::B4x4 => webgpu::GpuTextureFormat::Astc4x4UnormSrgb,
+                    wgpu_types::AstcBlock::B5x4 => webgpu::GpuTextureFormat::Astc5x4UnormSrgb,
+                    wgpu_types::AstcBlock::B5x5 => webgpu::GpuTextureFormat::Astc5x5UnormSrgb,
+                    wgpu_types::AstcBlock::B6x5 => webgpu::GpuTextureFormat::Astc6x5UnormSrgb,
+                    wgpu_types::AstcBlock::B6x6 => webgpu::GpuTextureFormat::Astc6x6UnormSrgb,
+                    wgpu_types::AstcBlock::B8x5 => webgpu::GpuTextureFormat::Astc8x5UnormSrgb,
+                    wgpu_types::AstcBlock::B8x6 => webgpu::GpuTextureFormat::Astc8x6UnormSrgb,
+                    wgpu_types::AstcBlock::B8x8 => webgpu::GpuTextureFormat::Astc8x8UnormSrgb,
+                    wgpu_types::AstcBlock::B10x5 => webgpu::GpuTextureFormat::Astc10x5UnormSrgb,
+                    wgpu_types::AstcBlock::B10x6 => webgpu::GpuTextureFormat::Astc10x6UnormSrgb,
+                    wgpu_types::AstcBlock::B10x8 => webgpu::GpuTextureFormat::Astc10x8UnormSrgb,
+                    wgpu_types::AstcBlock::B10x10 => webgpu::GpuTextureFormat::Astc10x10UnormSrgb,
+                    wgpu_types::AstcBlock::B12x10 => webgpu::GpuTextureFormat::Astc12x10UnormSrgb,
+                    wgpu_types::AstcBlock::B12x12 => webgpu::GpuTextureFormat::Astc12x12UnormSrgb,
+                },
+                wgpu_types::AstcChannel::Hdr => {
+                    bail!("{value:?} not supported")
+                }
+            },
+            wgpu_types::TextureFormat::NV12 | wgpu_types::TextureFormat::P010 => {
+                bail!("{value:?} not supported")
+            }
+        })
     }
 }
 
@@ -207,34 +251,118 @@ impl From<webgpu::GpuTextureFormat> for wgpu_types::TextureFormat {
             webgpu::GpuTextureFormat::EacR11snorm => wgpu_types::TextureFormat::EacR11Snorm,
             webgpu::GpuTextureFormat::EacRg11unorm => wgpu_types::TextureFormat::EacRg11Unorm,
             webgpu::GpuTextureFormat::EacRg11snorm => wgpu_types::TextureFormat::EacRg11Snorm,
-            webgpu::GpuTextureFormat::Astc4x4Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc4x4UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc5x4Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc5x4UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc5x5Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc5x5UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc6x5Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc6x5UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc6x6Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc6x6UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc8x5Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc8x5UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc8x6Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc8x6UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc8x8Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc8x8UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc10x5Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc10x5UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc10x6Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc10x6UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc10x8Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc10x8UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc10x10Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc10x10UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc12x10Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc12x10UnormSrgb => todo!(),
-            webgpu::GpuTextureFormat::Astc12x12Unorm => todo!(),
-            webgpu::GpuTextureFormat::Astc12x12UnormSrgb => todo!(),
+            webgpu::GpuTextureFormat::Astc4x4Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B4x4,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc4x4UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B4x4,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc5x4Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B5x4,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc5x4UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B5x4,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc5x5Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B5x5,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc5x5UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B5x5,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc6x5Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B6x5,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc6x5UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B6x5,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc6x6Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B6x6,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc6x6UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B6x6,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc8x5Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x5,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc8x5UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x5,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc8x6Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x6,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc8x6UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x6,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc8x8Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x8,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc8x8UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B8x8,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc10x5Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x5,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc10x5UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x5,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc10x6Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x6,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc10x6UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x6,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc10x8Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x8,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc10x8UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x8,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc10x10Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x10,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc10x10UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B10x10,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc12x10Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B12x10,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc12x10UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B12x10,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
+            webgpu::GpuTextureFormat::Astc12x12Unorm => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B12x12,
+                channel: wgpu_types::AstcChannel::Unorm,
+            },
+            webgpu::GpuTextureFormat::Astc12x12UnormSrgb => wgpu_types::TextureFormat::Astc {
+                block: wgpu_types::AstcBlock::B12x12,
+                channel: wgpu_types::AstcChannel::UnormSrgb,
+            },
         }
     }
 }
@@ -281,6 +409,16 @@ impl From<webgpu::GpuTextureDimension> for wgpu_types::TextureDimension {
     }
 }
 
+impl From<wgpu_types::TextureDimension> for webgpu::GpuTextureDimension {
+    fn from(value: wgpu_types::TextureDimension) -> Self {
+        match value {
+            wgpu_types::TextureDimension::D1 => webgpu::GpuTextureDimension::D1,
+            wgpu_types::TextureDimension::D2 => webgpu::GpuTextureDimension::D2,
+            wgpu_types::TextureDimension::D3 => webgpu::GpuTextureDimension::D3,
+        }
+    }
+}
+
 impl From<webgpu::GpuAddressMode> for wgpu_types::AddressMode {
     fn from(value: webgpu::GpuAddressMode) -> Self {
         match value {
@@ -305,16 +443,6 @@ impl From<webgpu::GpuMipmapFilterMode> for wgpu_types::FilterMode {
         match value {
             webgpu::GpuMipmapFilterMode::Nearest => wgpu_types::FilterMode::Nearest,
             webgpu::GpuMipmapFilterMode::Linear => wgpu_types::FilterMode::Linear,
-        }
-    }
-}
-
-// TODO: change to GpuMipmapFilterMode once in wasi:webgpu
-impl From<webgpu::GpuFilterMode> for wgpu_types::MipmapFilterMode {
-    fn from(value: webgpu::GpuFilterMode) -> Self {
-        match value {
-            webgpu::GpuFilterMode::Nearest => wgpu_types::MipmapFilterMode::Nearest,
-            webgpu::GpuFilterMode::Linear => wgpu_types::MipmapFilterMode::Linear,
         }
     }
 }
@@ -367,6 +495,20 @@ impl From<webgpu::GpuTextureSampleType> for wgpu_types::TextureSampleType {
             webgpu::GpuTextureSampleType::Depth => wgpu_types::TextureSampleType::Depth,
             webgpu::GpuTextureSampleType::Sint => wgpu_types::TextureSampleType::Sint,
             webgpu::GpuTextureSampleType::Uint => wgpu_types::TextureSampleType::Uint,
+        }
+    }
+}
+
+impl From<webgpu::GpuStorageTextureAccess> for wgpu_types::StorageTextureAccess {
+    fn from(value: webgpu::GpuStorageTextureAccess) -> Self {
+        match value {
+            webgpu::GpuStorageTextureAccess::WriteOnly => {
+                wgpu_types::StorageTextureAccess::WriteOnly
+            }
+            webgpu::GpuStorageTextureAccess::ReadOnly => wgpu_types::StorageTextureAccess::ReadOnly,
+            webgpu::GpuStorageTextureAccess::ReadWrite => {
+                wgpu_types::StorageTextureAccess::ReadWrite
+            }
         }
     }
 }
@@ -460,31 +602,31 @@ impl From<webgpu::GpuVertexStepMode> for wgpu_types::VertexStepMode {
 impl From<webgpu::GpuVertexFormat> for wgpu_types::VertexFormat {
     fn from(value: webgpu::GpuVertexFormat) -> Self {
         match value {
-            webgpu::GpuVertexFormat::Uint8 => todo!(),
+            webgpu::GpuVertexFormat::Uint8 => wgpu_types::VertexFormat::Uint8,
             webgpu::GpuVertexFormat::Uint8x2 => wgpu_types::VertexFormat::Uint8x2,
             webgpu::GpuVertexFormat::Uint8x4 => wgpu_types::VertexFormat::Uint8x4,
-            webgpu::GpuVertexFormat::Sint8 => todo!(),
+            webgpu::GpuVertexFormat::Sint8 => wgpu_types::VertexFormat::Sint8,
             webgpu::GpuVertexFormat::Sint8x2 => wgpu_types::VertexFormat::Sint8x2,
             webgpu::GpuVertexFormat::Sint8x4 => wgpu_types::VertexFormat::Sint8x4,
-            webgpu::GpuVertexFormat::Unorm8 => todo!(),
+            webgpu::GpuVertexFormat::Unorm8 => wgpu_types::VertexFormat::Unorm8,
             webgpu::GpuVertexFormat::Unorm8x2 => wgpu_types::VertexFormat::Unorm8x2,
             webgpu::GpuVertexFormat::Unorm8x4 => wgpu_types::VertexFormat::Unorm8x4,
-            webgpu::GpuVertexFormat::Snorm8 => todo!(),
+            webgpu::GpuVertexFormat::Snorm8 => wgpu_types::VertexFormat::Snorm8,
             webgpu::GpuVertexFormat::Snorm8x2 => wgpu_types::VertexFormat::Snorm8x2,
             webgpu::GpuVertexFormat::Snorm8x4 => wgpu_types::VertexFormat::Snorm8x4,
-            webgpu::GpuVertexFormat::Uint16 => todo!(),
+            webgpu::GpuVertexFormat::Uint16 => wgpu_types::VertexFormat::Uint16,
             webgpu::GpuVertexFormat::Uint16x2 => wgpu_types::VertexFormat::Uint16x2,
             webgpu::GpuVertexFormat::Uint16x4 => wgpu_types::VertexFormat::Uint16x4,
-            webgpu::GpuVertexFormat::Sint16 => todo!(),
+            webgpu::GpuVertexFormat::Sint16 => wgpu_types::VertexFormat::Sint16,
             webgpu::GpuVertexFormat::Sint16x2 => wgpu_types::VertexFormat::Sint16x2,
             webgpu::GpuVertexFormat::Sint16x4 => wgpu_types::VertexFormat::Sint16x4,
-            webgpu::GpuVertexFormat::Unorm16 => todo!(),
+            webgpu::GpuVertexFormat::Unorm16 => wgpu_types::VertexFormat::Unorm16,
             webgpu::GpuVertexFormat::Unorm16x2 => wgpu_types::VertexFormat::Unorm16x2,
             webgpu::GpuVertexFormat::Unorm16x4 => wgpu_types::VertexFormat::Unorm16x4,
-            webgpu::GpuVertexFormat::Snorm16 => todo!(),
+            webgpu::GpuVertexFormat::Snorm16 => wgpu_types::VertexFormat::Snorm16,
             webgpu::GpuVertexFormat::Snorm16x2 => wgpu_types::VertexFormat::Snorm16x2,
             webgpu::GpuVertexFormat::Snorm16x4 => wgpu_types::VertexFormat::Snorm16x4,
-            webgpu::GpuVertexFormat::Float16 => todo!(),
+            webgpu::GpuVertexFormat::Float16 => wgpu_types::VertexFormat::Float16,
             webgpu::GpuVertexFormat::Float16x2 => wgpu_types::VertexFormat::Float16x2,
             webgpu::GpuVertexFormat::Float16x4 => wgpu_types::VertexFormat::Float16x4,
             webgpu::GpuVertexFormat::Float32 => wgpu_types::VertexFormat::Float32,
@@ -500,7 +642,7 @@ impl From<webgpu::GpuVertexFormat> for wgpu_types::VertexFormat {
             webgpu::GpuVertexFormat::Sint32x3 => wgpu_types::VertexFormat::Sint32x3,
             webgpu::GpuVertexFormat::Sint32x4 => wgpu_types::VertexFormat::Sint32x4,
             webgpu::GpuVertexFormat::Unorm1010102 => wgpu_types::VertexFormat::Unorm10_10_10_2,
-            webgpu::GpuVertexFormat::Unorm8x4Bgra => todo!(),
+            webgpu::GpuVertexFormat::Unorm8x4Bgra => wgpu_types::VertexFormat::Unorm8x4Bgra,
         }
     }
 }

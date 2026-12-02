@@ -46,6 +46,10 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
+      # `--all-targets` skips the CTS host, a `test = false` target.
+      - name: Run Clippy on the CTS host
+        run: cargo clippy --locked -p cts --test cts -- -D warnings
+
   test:
     name: Tests
     runs-on: ubuntu-latest
@@ -58,7 +62,7 @@ jobs:
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
 
       - name: Run tests
-        run: cargo test --locked
+        run: cargo test --locked --workspace --exclude cts
 
   wasmtime-range:
     name: Check both ends of the wasmtime range
@@ -84,7 +88,7 @@ jobs:
         uses: cargo-bins/cargo-binstall@ead08b90bd7b2e6d81963fb9cf0b7239f66d5db4 # v1.21.0
 
       - name: Install wkg
-        run: cargo binstall -y wkg@0.16.1
+        run: cargo binstall -y wkg@0.15.1
 
       # The WIT packages are vendored into several wit/ dirs (see wit-fetch.sh).
       # Re-fetch them all and fail if any vendored copy has drifted.
