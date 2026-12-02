@@ -23,6 +23,43 @@ impl WgslLanguageFeatures {
     }
 }
 
+// wgpu-core doesn't keep shader compilation errors, so `getCompilationInfo` needs them stored with the shader module
+pub struct ShaderModule {
+    pub(crate) shader_module_id: Owned<wgpu_core::id::ShaderModuleId>,
+    pub(crate) compilation_messages: Arc<[CompilationMessage]>,
+}
+
+pub struct CompilationInfo {
+    pub(crate) messages: Arc<[CompilationMessage]>,
+}
+
+#[derive(Clone, Debug)]
+pub struct CompilationMessage {
+    pub(crate) message: String,
+    pub(crate) line_num: u64,
+    pub(crate) line_pos: u64,
+    pub(crate) offset: u64,
+    pub(crate) length: u64,
+}
+
+impl CompilationMessage {
+    pub(crate) fn from_error(error: &wgpu_core::pipeline::CreateShaderModuleError) -> Self {
+        use wgpu_core::pipeline::CreateShaderModuleError;
+        let location = match error {
+            CreateShaderModuleError::Parsing(e) => e.inner.location(&e.source),
+            CreateShaderModuleError::Validation(e) => e.inner.location(&e.source),
+            _ => None,
+        };
+        Self {
+            message: error.to_string(),
+            line_num: location.map(|l| l.line_number.into()).unwrap_or(0),
+            line_pos: location.map(|l| l.line_position.into()).unwrap_or(0),
+            offset: location.map(|l| l.offset.into()).unwrap_or(0),
+            length: location.map(|l| l.length.into()).unwrap_or(0),
+        }
+    }
+}
+
 // can't pass generics to `wasmtime::component::bindgen`
 // TODO: these should be unit-structs instead of `types` so that the internals are private to the crate
 pub type RecordGpuPipelineConstantValue = HashMap<String, webgpu::GpuPipelineConstantValue>;
@@ -71,10 +108,8 @@ pub type BindGroup = Owned<wgpu_core::id::BindGroupId>;
 pub type BindGroupLayout = Owned<wgpu_core::id::BindGroupLayoutId>;
 pub type CommandBuffer = Owned<wgpu_core::id::CommandBufferId>;
 pub type PipelineLayout = Owned<wgpu_core::id::PipelineLayoutId>;
-pub type QuerySet = Owned<wgpu_core::id::QuerySetId>;
 pub type RenderBundle = Owned<wgpu_core::id::RenderBundleId>;
 pub type Sampler = Owned<wgpu_core::id::SamplerId>;
-pub type ShaderModule = Owned<wgpu_core::id::ShaderModuleId>;
 pub type TextureView = Owned<wgpu_core::id::TextureViewId>;
 
 // queue needed for Device.queue
@@ -102,12 +137,18 @@ impl Device {
     ///
     /// - `texture_id` must be connected to this device.
     /// - Ownership of `texture_id` moves to the returned `Texture`, which releases it when dropped. The caller must not release it, or pass it to `connect_texture` again. wgpu-core panics when an id is released twice.
+    /// - `descriptor` must describe `texture_id`. It isn't checked, and the texture's getters return its values.
     #[doc(hidden)]
-    pub unsafe fn connect_texture(&self, texture_id: wgpu_core::id::TextureId) -> Texture {
-        Texture {
-            texture_id: Owned::new(self.device.instance(), texture_id),
-            error_handler: Arc::clone(&self.error_handler),
-        }
+    pub unsafe fn connect_texture<L, V>(
+        &self,
+        texture_id: wgpu_core::id::TextureId,
+        descriptor: &wgpu_types::TextureDescriptor<L, V>,
+    ) -> Texture {
+        Texture::new(
+            Owned::new(self.device.instance(), texture_id),
+            descriptor,
+            Arc::clone(&self.error_handler),
+        )
     }
 }
 
@@ -122,9 +163,44 @@ pub struct CommandEncoder {
     pub(crate) error_handler: Arc<ErrorHandler>,
 }
 
+pub struct QuerySet {
+    pub(crate) query_set_id: Owned<wgpu_core::id::QuerySetId>,
+    pub(crate) type_: webgpu::GpuQueryType,
+    pub(crate) count: u32,
+}
+
 pub struct Texture {
     pub(crate) texture_id: Owned<wgpu_core::id::TextureId>,
+    pub(crate) width: u32,
+    pub(crate) height: u32,
+    pub(crate) depth_or_array_layers: u32,
+    pub(crate) mip_level_count: u32,
+    pub(crate) sample_count: u32,
+    pub(crate) dimension: wgpu_types::TextureDimension,
+    pub(crate) format: wgpu_types::TextureFormat,
+    pub(crate) usage: wgpu_types::TextureUsages,
     pub(crate) error_handler: Arc<ErrorHandler>,
+}
+
+impl Texture {
+    pub(crate) fn new<L, V>(
+        texture_id: Owned<wgpu_core::id::TextureId>,
+        descriptor: &wgpu_types::TextureDescriptor<L, V>,
+        error_handler: Arc<ErrorHandler>,
+    ) -> Self {
+        Self {
+            texture_id,
+            width: descriptor.size.width,
+            height: descriptor.size.height,
+            depth_or_array_layers: descriptor.size.depth_or_array_layers,
+            mip_level_count: descriptor.mip_level_count,
+            sample_count: descriptor.sample_count,
+            dimension: descriptor.dimension,
+            format: descriptor.format,
+            usage: descriptor.usage,
+            error_handler,
+        }
+    }
 }
 pub struct RenderPipeline {
     pub(crate) render_pipeline_id: Owned<wgpu_core::id::RenderPipelineId>,

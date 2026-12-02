@@ -24,8 +24,9 @@ frame-buffer-wasmtime = { path = "crates/frame-buffer-wasmtime", version = "0.5.
 wasi-webgpu-wasmtime = { path = "crates/wasi-webgpu-wasmtime", version = "0.5.2" }
 
 clap = { version = "4.6.8", features = ["derive"] }
-wasmtime = "50.0.2"
-anyhow = "1.0.104"
+wasmtime = ">=46, <=51"
+wasmtime-wasi = ">=46, <=51"
+anyhow = "1.0.105"
 winit = { version = "0.30.13", features = ["android-native-activity"] }
 wgpu-core = "30.0.2"
 wgpu-types = "30.0.2"
@@ -35,7 +36,7 @@ futures = "0.3.34"
 futures-lite = "2.6.1"
 tokio = { version = "1.54.1", features = ["full"] }
 softbuffer = "0.4.8"
-env_logger = "0.11.11"
+env_logger = "0.11.12"
 log = "0.4.35"
 async-broadcast = "0.7.2"
 wit-bindgen = { version = "0.63.0", features = ["futures-stream"] }
