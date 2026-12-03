@@ -11,7 +11,7 @@ test = false
 path = "host/host.rs"
 
 [dependencies]
-wasmtime.workspace = true
+wasmtime = { workspace = true, features = ["default"] }
 # `p3` is only a default feature from some wasmtime-wasi releases on; the host needs it for wasi:clocks@0.3.0.
 wasmtime-wasi = { workspace = true, features = ["p3"] }
 tokio.workspace = true
