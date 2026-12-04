@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 clap.workspace = true
-wasmtime.workspace = true
+wasmtime = { workspace = true, features = ["default"] }
 anyhow.workspace = true
 winit.workspace = true
 wgpu-types.workspace = true
