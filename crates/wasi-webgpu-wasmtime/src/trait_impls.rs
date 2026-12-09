@@ -3464,36 +3464,48 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
         &mut self,
         _limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
+        // Not present in wgpu yet so rely on spec default
+        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragebuffersinvertexstage
+        Ok(8)
+        // TODO: take value from wgpu once implemented there
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_buffers_in_vertex_stage)
-        bail!("TODO: gpu-supported-limits.max-storage-buffers-in-vertex-stage")
     }
 
     fn max_storage_buffers_in_fragment_stage(
         &mut self,
         _limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
+        // Not present in wgpu yet so rely on spec default
+        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragebuffersinfragmentstage
+        Ok(8)
+        // TODO: take value from wgpu once implemented there
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_buffers_in_fragment_stage)
-        bail!("TODO: gpu-supported-limits.max-storage-buffers-in-fragment-stage")
     }
 
     fn max_storage_textures_in_vertex_stage(
         &mut self,
         _limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
+        // Not present in wgpu yet so rely on spec default
+        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragetexturesinvertexstage
+        Ok(4)
+        // TODO: take value from wgpu once implemented there
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_textures_in_vertex_stage)
-        bail!("TODO: gpu-supported-limits.max-storage-textures-in-vertex-stage")
     }
 
     fn max_storage_textures_in_fragment_stage(
         &mut self,
         _limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
+        // Not present in wgpu yet so rely on spec default
+        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragetexturesinfragmentstage
+        Ok(4)
+        // TODO: take value from wgpu once implemented there
         // let limits = self.table().get(&limits)?;
         // Ok(limits.max_storage_textures_in_fragment_stage)
-        bail!("TODO: gpu-supported-limits.max-storage-textures-in-fragment-stage")
     }
 
     fn drop(&mut self, limits: Resource<webgpu::GpuSupportedLimits>) -> wasmtime::Result<()> {
