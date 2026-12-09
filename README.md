@@ -31,3 +31,20 @@ Run an example:
 ```shell
 cargo xtask run-demo --name <example>
 ```
+
+
+### Sync
+
+```shell
+rsync -av \
+    --exclude='.git/' \
+    --exclude='Cargo.toml' \
+    --exclude='Cargo.lock' \
+    --exclude='.gitignore' \
+    --exclude='.gitmodules' \
+    --exclude='wkg*' \
+    --exclude='examples/' \
+    --exclude='xtask/' \
+    ~/original ~/fork
+
+```

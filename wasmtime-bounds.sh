@@ -17,8 +17,9 @@ check() {
 
 # wasmtime-wasi requires the exactly matching wasmtime, and `cargo update --precise` can only pin one package.
 # So pin both requirements to the low end and let cargo resolve.
-low=$(sed -n 's/^wasmtime = "[>=^]*\([0-9]*\).*/\1/p' Cargo.toml)
-sed -i.sedbak -E "s/^(wasmtime|wasmtime-wasi) = .*/\1 = \"=$low.0.0\"/" Cargo.toml
+low=$(sed -nE 's/^wasmtime = (\{ version = )?"[>=^]*([0-9]+).*/\2/p' Cargo.toml)
+: "${low:?could not read the wasmtime lower bound from Cargo.toml}"
+sed -i.sedbak -E "s/^(wasmtime(-wasi)? = (\\{ version = )?)\"[^\"]*\"/\\1\"=$low.0.0\"/" Cargo.toml
 rm Cargo.toml.sedbak
 check
 
