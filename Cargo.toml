@@ -32,7 +32,6 @@ winit = { version = "0.30", features = [ "android-native-activity" ] }
 wgpu-core = "31"
 wgpu-types = "31"
 raw-window-handle = "0.6"
-rand = "0.9"
 futures = "0.3"
 futures-lite = "2"
 tokio = { version = "1.44", features = ["full"] }
