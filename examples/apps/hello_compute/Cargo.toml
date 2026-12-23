@@ -9,7 +9,6 @@ publish = false
 [dependencies]
 wit-bindgen.workspace = true
 bytemuck = "1"
-pollster = "0.3"
 
 [lib]
 crate-type = ["cdylib"]
