@@ -1,9 +1,8 @@
 use crate::surface::MainThreadSpawner;
-use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use std::marker::PhantomData;
 use std::sync::Arc;
 use wasi_gfx::surface::surface_webgpu;
-use wasi_webgpu_wasmtime::reexports::{wgpu_core, wgpu_types};
+use wasi_webgpu_wasmtime::reexports::wgpu_types;
 use wasmtime::{
     bail,
     component::{HasData, Resource},
@@ -24,15 +23,8 @@ wasmtime::component::bindgen!({
 
 // types
 pub struct Context {
-    pub(crate) surface: surface_webgpu::Surface,
-    pub(crate) surface_id: wgpu_core::id::SurfaceId,
-    pub(crate) configuration: Option<ContextConfiguration>,
-}
-
-pub(crate) struct ContextConfiguration {
-    device: Resource<wasi_webgpu_wasmtime::Device>,
-    // https://www.w3.org/TR/webgpu/#dom-gpucanvascontext-texturedescriptor-slot
-    texture_descriptor: wgpu_types::TextureDescriptor<(), Vec<wgpu_types::TextureFormat>>,
+    pub(crate) surface: wgpu_surface::WgpuSurface,
+    pub(crate) configured: bool,
 }
 
 // linker connection
@@ -55,7 +47,7 @@ pub trait SurfaceWebgpuCtxView: Send {
 
 pub struct SurfaceWebgpuCtx<'a, S: MainThreadSpawner> {
     pub table: &'a mut wasmtime::component::ResourceTable,
-    pub instance: &'a Arc<wasi_webgpu_wasmtime::reexports::wgpu_core::global::Global>,
+    pub instance: &'a Arc<wasi_webgpu_wasmtime::reexports::wgpu_core::instance::Instance>,
     pub main_thread_spawner: &'a S,
 }
 
@@ -73,28 +65,17 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
         &mut self,
         surface: Resource<surface_webgpu::Surface>,
     ) -> wasmtime::Result<Resource<surface_webgpu::Context>> {
-        let surface = self.table.get(&surface)?;
+        let window = self.table.get(&surface)?.arc_clone();
         let instance = Arc::clone(self.instance);
 
-        let surface_id = futures::executor::block_on({
-            let surface = surface.arc_clone();
-            self.main_thread_spawner.spawn(move || {
-                // SAFETY: The raw handles remain valid for the lifetime of the wgpu surface because
-                // `Context` holds an `arc_clone()` of the surface alongside the `surface_id`.
-                unsafe {
-                    instance.instance_create_surface(
-                        Some(surface.display_handle().unwrap().as_raw()),
-                        surface.window_handle().unwrap().as_raw(),
-                        None,
-                    )
-                }
-            })
-        })?;
+        let surface = futures::executor::block_on(
+            self.main_thread_spawner
+                .spawn(move || wgpu_surface::WgpuSurface::new(&instance, window)),
+        )?;
 
         Ok(self.table.push(Context {
-            surface: surface.arc_clone(),
-            surface_id,
-            configuration: None,
+            surface,
+            configured: false,
         })?)
     }
 
@@ -103,7 +84,7 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
         context: Resource<surface_webgpu::Context>,
         configuration: surface_webgpu::ContextConfiguration,
     ) -> wasmtime::Result<()> {
-        let device_id = *self.table.get(&configuration.device)?.device_id();
+        let device = Arc::clone(self.table.get(&configuration.device)?.device());
 
         let context = self.table.get_mut(&context)?;
 
@@ -111,8 +92,8 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
         let texture_descriptor = wgpu_types::TextureDescriptor {
             // from config/canvas/surface
             size: wgpu_types::Extent3d {
-                width: context.surface.width(),
-                height: context.surface.height(),
+                width: context.surface.window().width(),
+                height: context.surface.window().height(),
                 depth_or_array_layers: 1,
             },
             format: configuration.format.into(),
@@ -129,11 +110,11 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu_types::TextureDimension::D2,
+            texture_binding_view_dimension: None,
         };
 
-        let err = self.instance.surface_configure(
-            context.surface_id,
-            device_id,
+        let result = context.surface.configure(
+            &device,
             &wgpu_types::SurfaceConfiguration {
                 // present in WebGPU, same defaults https://www.w3.org/TR/webgpu/#dictdef-gpucanvasconfiguration
                 format: texture_descriptor.format,
@@ -154,20 +135,17 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
                 desired_maximum_frame_latency: 2,
             },
         );
-        if let Some(err) = err {
+        if let Err(err) = result {
             bail!("{err:#?}")
         }
 
-        context.configuration = Some(ContextConfiguration {
-            device: configuration.device,
-            texture_descriptor,
-        });
+        context.configured = true;
         Ok(())
     }
 
     fn unconfigure(&mut self, context: Resource<surface_webgpu::Context>) -> wasmtime::Result<()> {
         let context = self.table.get_mut(&context)?;
-        context.configuration = None;
+        context.configured = false;
         Ok(())
     }
 
@@ -177,35 +155,94 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
     ) -> wasmtime::Result<Resource<surface_webgpu::GpuTexture>> {
         let context = self.table.get(&context)?;
 
-        let Some(configuration) = &context.configuration else {
+        if !context.configured {
             bail!("Not configured")
-        };
+        }
 
-        let texture_id: wgpu_core::id::TextureId = self
-            .instance
-            .surface_get_current_texture(context.surface_id, None)
+        let texture = context
+            .surface
+            .get_current_texture()
             .unwrap()
             .texture
             .unwrap();
-
-        let device = self.table.get(&configuration.device)?;
-
-        // SAFETY: surface_get_current_texture will only give back a texture connected to the configured device.
-        let texture =
-            unsafe { device.connect_texture(texture_id, &configuration.texture_descriptor) };
 
         Ok(self.table.push(texture)?)
     }
 
     fn present(&mut self, context: Resource<surface_webgpu::Context>) -> wasmtime::Result<()> {
-        let surface_id = self.table.get(&context)?.surface_id;
-
-        self.instance.surface_present(surface_id)?;
+        self.table.get(&context)?.surface.present()?;
         Ok(())
     }
 
     fn drop(&mut self, surface: Resource<surface_webgpu::Context>) -> wasmtime::Result<()> {
         self.table.delete(surface)?;
         Ok(())
+    }
+}
+
+mod wgpu_surface {
+    //! In its own module so that nothing else in this file can reach the wgpu surface's `Arc` and clone it.
+
+    use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+    use std::sync::Arc;
+    use wasi_webgpu_wasmtime::reexports::{wgpu_core, wgpu_types};
+
+    /// A wgpu surface together with the window whose raw handles it was created from.
+    pub(crate) struct WgpuSurface {
+        // SAFETY: `wgpu_surface` MUST be declared before `window`, so it's dropped first, while the window's handles are still valid. Reordering these fields would cause undefined behavior.
+        wgpu_surface: Arc<wgpu_core::instance::Surface>,
+        window: crate::Surface,
+    }
+
+    impl WgpuSurface {
+        /// Creates a wgpu surface for `window`. Must run on the main thread, wgpu documents a panic otherwise on macOS.
+        pub(crate) fn new(
+            instance: &wgpu_core::instance::Instance,
+            window: crate::Surface,
+        ) -> Result<Self, wgpu_core::instance::CreateSurfaceError> {
+            // SAFETY: `window`'s handles stay valid while it's alive, and it's dropped after the wgpu surface (see the field order of `WgpuSurface`).
+            //
+            // https://docs.rs/wgpu-core/31.0.1/wgpu_core/instance/struct.Instance.html#method.create_surface
+            // From the wgpu-core docs:
+            // > `window_handle` must remain valid as long as the returned [`Surface`] is being used.
+            //
+            // https://docs.rs/raw-window-handle/0.6.2/raw_window_handle/trait.HasWindowHandle.html
+            // From the raw-window-handle docs:
+            // > This handle should last for the lifetime of the object...
+            let wgpu_surface = unsafe {
+                instance.create_surface(
+                    Some(window.display_handle().unwrap().as_raw()),
+                    window.window_handle().unwrap().as_raw(),
+                )
+            }?;
+            Ok(Self {
+                wgpu_surface,
+                window,
+            })
+        }
+
+        pub(crate) fn window(&self) -> &crate::Surface {
+            &self.window
+        }
+
+        pub(crate) fn configure(
+            &self,
+            device: &Arc<wgpu_core::device::Device>,
+            config: &wgpu_types::SurfaceConfiguration<Vec<wgpu_types::TextureFormat>>,
+        ) -> Result<(), wgpu_core::present::ConfigureSurfaceError> {
+            self.wgpu_surface.configure(device, config)
+        }
+
+        pub(crate) fn get_current_texture(
+            &self,
+        ) -> Result<wgpu_core::present::SurfaceOutput, wgpu_core::present::SurfaceError> {
+            self.wgpu_surface.get_current_texture()
+        }
+
+        pub(crate) fn present(
+            &self,
+        ) -> Result<wgpu_types::SurfaceStatus, wgpu_core::present::SurfaceError> {
+            self.wgpu_surface.present()
+        }
     }
 }

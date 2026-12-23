@@ -528,6 +528,33 @@ impl From<webgpu::GpuTextureViewDimension> for wgpu_types::TextureViewDimension 
     }
 }
 
+impl From<wgpu_types::TextureViewDimension> for webgpu::GpuTextureViewDimension {
+    fn from(value: wgpu_types::TextureViewDimension) -> Self {
+        match value {
+            wgpu_types::TextureViewDimension::D1 => webgpu::GpuTextureViewDimension::D1,
+            wgpu_types::TextureViewDimension::D2 => webgpu::GpuTextureViewDimension::D2,
+            wgpu_types::TextureViewDimension::D2Array => webgpu::GpuTextureViewDimension::D2Array,
+            wgpu_types::TextureViewDimension::Cube => webgpu::GpuTextureViewDimension::Cube,
+            wgpu_types::TextureViewDimension::CubeArray => {
+                webgpu::GpuTextureViewDimension::CubeArray
+            }
+            wgpu_types::TextureViewDimension::D3 => webgpu::GpuTextureViewDimension::D3,
+        }
+    }
+}
+
+impl From<wgpu_types::CompilationMessageType> for webgpu::GpuCompilationMessageType {
+    fn from(value: wgpu_types::CompilationMessageType) -> Self {
+        match value {
+            wgpu_types::CompilationMessageType::Error => webgpu::GpuCompilationMessageType::Error,
+            wgpu_types::CompilationMessageType::Warning => {
+                webgpu::GpuCompilationMessageType::Warning
+            }
+            wgpu_types::CompilationMessageType::Info => webgpu::GpuCompilationMessageType::Info,
+        }
+    }
+}
+
 impl From<webgpu::GpuBufferBindingType> for wgpu_types::BufferBindingType {
     fn from(value: webgpu::GpuBufferBindingType) -> Self {
         match value {
