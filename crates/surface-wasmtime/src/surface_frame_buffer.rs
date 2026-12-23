@@ -85,7 +85,7 @@ pub trait SurfaceFrameBufferCtxView: Send {
 
 pub struct SurfaceFrameBufferCtx<'a, S: MainThreadSpawner> {
     pub table: &'a mut wasmtime::component::ResourceTable,
-    pub instance: &'a Arc<wasi_webgpu_wasmtime::reexports::wgpu_core::global::Global>,
+    pub instance: &'a Arc<wasi_webgpu_wasmtime::reexports::wgpu_core::instance::Instance>,
     pub main_thread_spawner: &'a S,
 }
 

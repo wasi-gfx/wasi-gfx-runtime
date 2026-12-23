@@ -29,8 +29,8 @@ wasmtime = { version = ">=46, <=51", default-features = false, features = ["comp
 wasmtime-wasi = ">=46, <=51"
 anyhow = "1.0"
 winit = { version = "0.30", features = [ "android-native-activity" ] }
-wgpu-core = "30"
-wgpu-types = "30"
+wgpu-core = "31"
+wgpu-types = "31"
 raw-window-handle = "0.6"
 rand = "0.9"
 futures = "0.3"

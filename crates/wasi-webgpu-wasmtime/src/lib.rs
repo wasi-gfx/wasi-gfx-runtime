@@ -17,10 +17,9 @@ mod enum_conversions;
 mod flags_conversions;
 mod to_core_conversions;
 
-mod owned;
+mod error;
 mod trait_impls;
 mod types;
-pub use owned::{Owned, Release};
 pub use types::*;
 
 mod poll;
@@ -66,11 +65,11 @@ wasmtime::component::bindgen!({
         "wasi:webgpu/webgpu.gpu-device": types::Device,
         "wasi:webgpu/webgpu.gpu-queue": types::Queue,
         "wasi:webgpu/webgpu.gpu-command-encoder": types::CommandEncoder,
-        "wasi:webgpu/webgpu.gpu-render-pass-encoder": types::RenderPassEncoder,
-        "wasi:webgpu/webgpu.gpu-compute-pass-encoder": types::ComputePassEncoder,
+        "wasi:webgpu/webgpu.gpu-render-pass-encoder": wgpu_core::command::RenderPass,
+        "wasi:webgpu/webgpu.gpu-compute-pass-encoder": wgpu_core::command::ComputePass,
         "wasi:webgpu/webgpu.gpu-shader-module": types::ShaderModule,
         "wasi:webgpu/webgpu.gpu-render-pipeline": types::RenderPipeline,
-        "wasi:webgpu/webgpu.gpu-render-bundle-encoder": types::RenderBundleEncoder,
+        "wasi:webgpu/webgpu.gpu-render-bundle-encoder": wgpu_core::command::RenderBundleEncoder,
         "wasi:webgpu/webgpu.gpu-render-bundle": types::RenderBundle,
         "wasi:webgpu/webgpu.gpu-command-buffer": types::CommandBuffer,
         "wasi:webgpu/webgpu.gpu-buffer": types::Buffer,
@@ -112,7 +111,7 @@ pub trait WasiWebGpuCtxView: Send {
 }
 
 pub struct WasiWebGpuCtx<'a> {
-    pub instance: &'a Arc<wgpu_core::global::Global>,
+    pub instance: &'a Arc<wgpu_core::instance::Instance>,
     /// Notified each time the instance needs polling.
     pub poll_notifier: &'a dyn PollNotifier,
     pub table: &'a mut wasmtime::component::ResourceTable,

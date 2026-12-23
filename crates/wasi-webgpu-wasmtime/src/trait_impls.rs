@@ -1,7 +1,7 @@
 use core::slice;
 use futures::channel::oneshot;
 use shared::{FuturePipeMap, StreamPipeMap};
-use std::{borrow::Cow, collections::HashMap, fmt, num::NonZeroU64, sync::Arc};
+use std::{borrow::Cow, collections::HashMap, fmt, sync::Arc};
 use wasmtime::{
     bail,
     component::{Access, Accessor, FutureReader, Resource, StreamReader},
@@ -11,13 +11,11 @@ use wgpu_types::error::{ErrorType, WebGpuError};
 use crate::{
     to_core_conversions::ToCore,
     types::{
-        Buffer, CommandEncoder, CompilationInfo, CompilationMessage, ComputePassEncoder,
-        ComputePipeline, Device, DeviceLost, ErrorHandler, QuerySet, Queue, RenderBundleEncoder,
-        RenderBundleEncoderInner, RenderPassEncoder, RenderPipeline, ShaderModule, Texture,
+        Buffer, CommandEncoder, CompilationInfo, Device, QuerySet, RenderPipeline, Texture,
         WgslLanguageFeatures,
     },
     wasi::webgpu::webgpu,
-    Owned, WasiWebGpuCtx, WasiWebGpuCtxView, PREFERRED_CANVAS_FORMAT,
+    WasiWebGpuCtx, WasiWebGpuCtxView, PREFERRED_CANVAS_FORMAT,
 };
 
 impl<'a> webgpu::Host for WasiWebGpuCtx<'a> {
@@ -179,8 +177,7 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         &mut self,
         device: Resource<Device>,
     ) -> wasmtime::Result<Resource<webgpu::GpuAdapterInfo>> {
-        let adapter_id = **self.table.get(&device)?.adapter;
-        let info = self.instance.adapter_get_info(adapter_id);
+        let info = self.table.get(&device)?.device.adapter_info();
         let info = self.table.push(info)?;
         Ok(info)
     }
@@ -191,23 +188,14 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: Option<webgpu::GpuCommandEncoderDescriptor>,
     ) -> wasmtime::Result<Resource<CommandEncoder>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
-        let (command_encoder_id, err) = self.instance.device_create_command_encoder(
-            device_id,
+        let command_encoder = device.device.create_command_encoder(
             &descriptor
                 .map(|d| d.to_core(self.table))
                 .unwrap_or(wgpu_types::CommandEncoderDescriptor::default()),
-            None,
         );
 
-        error_handler.handle_possible_error(err);
-
-        let command_encoder = self.table.push(CommandEncoder {
-            command_encoder_id: Owned::new(self.instance, command_encoder_id),
-            error_handler,
-        })?;
+        let command_encoder = self.table.push(command_encoder)?;
         Ok(command_encoder)
     }
 
@@ -217,28 +205,14 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuShaderModuleDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuShaderModule>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
         let code =
             wgpu_core::pipeline::ShaderModuleSource::Wgsl(Cow::Owned(descriptor.code.to_owned()));
-        let (shader, err) = self.instance.device_create_shader_module(
-            device_id,
-            &descriptor.to_core(self.table),
-            code,
-            None,
-        );
+        let shader = device
+            .device
+            .create_shader_module(&descriptor.to_core(self.table), code);
 
-        let compilation_messages: Arc<[CompilationMessage]> = match &err {
-            Some(err) => Arc::new([CompilationMessage::from_error(err)]),
-            None => Arc::new([]),
-        };
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(ShaderModule {
-            shader_module_id: Owned::new(self.instance, shader),
-            compilation_messages,
-        })?)
+        Ok(self.table.push(shader)?)
     }
 
     fn create_render_pipeline(
@@ -247,30 +221,18 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuRenderPipelineDescriptor,
     ) -> wasmtime::Result<Resource<RenderPipeline>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
-        let (render_pipeline_id, err) = self.instance.device_create_render_pipeline(
-            device_id,
-            &descriptor.to_core(self.table),
-            None,
-        );
+        let render_pipeline = device
+            .device
+            .create_render_pipeline(descriptor.to_core(self.table).into());
 
-        error_handler.handle_possible_error(err);
-
-        let render_pipeline = self.table.push(RenderPipeline {
-            render_pipeline_id: Owned::new(self.instance, render_pipeline_id),
-            error_handler,
-        })?;
+        let render_pipeline = self.table.push(render_pipeline)?;
         Ok(render_pipeline)
     }
 
     fn queue(&mut self, device: Resource<Device>) -> wasmtime::Result<Resource<webgpu::GpuQueue>> {
         let device = self.table.get(&device)?;
-        let queue = Queue {
-            queue: Arc::clone(&device.queue),
-            error_handler: Arc::clone(&device.error_handler),
-        };
+        let queue = Arc::clone(&device.queue);
         Ok(self.table.push(queue)?)
     }
 
@@ -278,8 +240,7 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         &mut self,
         device: Resource<webgpu::GpuDevice>,
     ) -> wasmtime::Result<Resource<webgpu::GpuSupportedFeatures>> {
-        let device = *self.table.get(&device)?.device_id();
-        let features = self.instance.device_features(device);
+        let features = *self.table.get(&device)?.device.features();
         Ok(self.table.push(features)?)
     }
 
@@ -287,16 +248,14 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         &mut self,
         device: Resource<webgpu::GpuDevice>,
     ) -> wasmtime::Result<Resource<webgpu::GpuSupportedLimits>> {
-        let device = *self.table.get(&device)?.device_id();
-        let limits = self.instance.device_limits(device);
+        let limits = self.table.get(&device)?.device.limits().clone();
         Ok(self.table.push(limits)?)
     }
 
     fn destroy(&mut self, device: Resource<webgpu::GpuDevice>) -> wasmtime::Result<()> {
-        let device_id = *self.table.get(&device)?.device_id();
-        self.instance.device_destroy(device_id);
-        // `device_destroy` only marks the device invalid. wgpu reports it lost later, once a poll finds its queue empty, and nothing else would poll an idle device.
-        // https://docs.rs/wgpu-core/30.0.1/src/wgpu_core/device/global.rs.html#1959-1966
+        self.table.get(&device)?.device.destroy();
+        // `Device::destroy` only marks the device invalid. wgpu reports it lost later, once a poll finds its queue empty, and nothing else would poll an idle device.
+        // https://docs.rs/wgpu-core/31.0.1/src/wgpu_core/device/resource.rs.html#5758-5778
         self.request_poll();
         Ok(())
     }
@@ -307,32 +266,16 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuBufferDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuBuffer>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
         let descriptor = descriptor.to_core(self.table);
 
-        let size = descriptor.size;
-        let usage = descriptor.usage;
         let map_state = match descriptor.mapped_at_creation {
             true => webgpu::GpuBufferMapState::Mapped,
             false => webgpu::GpuBufferMapState::Unmapped,
         };
 
-        let (buffer_id, err) = self
-            .instance
-            .device_create_buffer(device_id, &descriptor, None);
+        let buffer = device.device.create_buffer(&descriptor);
 
-        error_handler.handle_possible_error(err);
-
-        let buffer = Buffer {
-            buffer_id: Owned::new(self.instance, buffer_id),
-            size,
-            usage,
-            map_state,
-            error_handler,
-        };
-
-        Ok(self.table.push(buffer)?)
+        Ok(self.table.push(Buffer { buffer, map_state })?)
     }
 
     fn create_texture(
@@ -341,21 +284,11 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuTextureDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuTexture>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
         let descriptor = descriptor.to_core(self.table);
-        let (texture_id, err) = self
-            .instance
-            .device_create_texture(device_id, &descriptor, None);
+        let texture = device.device.create_texture(&descriptor);
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(Texture::new(
-            Owned::new(self.instance, texture_id),
-            &descriptor,
-            error_handler,
-        ))?)
+        Ok(self.table.push(texture)?)
     }
 
     fn create_sampler(
@@ -364,8 +297,6 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: Option<webgpu::GpuSamplerDescriptor>,
     ) -> wasmtime::Result<Resource<webgpu::GpuSampler>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
         let descriptor = descriptor
             .map(|d| d.to_core(self.table))
@@ -385,13 +316,9 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
                 border_color: None,
             });
 
-        let (sampler, err) = self
-            .instance
-            .device_create_sampler(device_id, &descriptor, None);
+        let sampler = device.device.create_sampler(&descriptor);
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(Owned::new(self.instance, sampler))?)
+        Ok(self.table.push(sampler)?)
     }
 
     fn create_bind_group_layout(
@@ -400,20 +327,12 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuBindGroupLayoutDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuBindGroupLayout>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
-        let (bind_group_layout, err) = self.instance.device_create_bind_group_layout(
-            device_id,
-            &descriptor.to_core(self.table)?,
-            None,
-        );
+        let bind_group_layout = device
+            .device
+            .create_bind_group_layout(&descriptor.to_core(self.table)?);
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self
-            .table
-            .push(Owned::new(self.instance, bind_group_layout))?)
+        Ok(self.table.push(bind_group_layout)?)
     }
 
     fn create_pipeline_layout(
@@ -422,20 +341,12 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuPipelineLayoutDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuPipelineLayout>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
-        let (pipeline_layout, err) = self.instance.device_create_pipeline_layout(
-            device_id,
-            &descriptor.to_core(self.table),
-            None,
-        );
+        let pipeline_layout = device
+            .device
+            .create_pipeline_layout(&descriptor.to_core(self.table));
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self
-            .table
-            .push(Owned::new(self.instance, pipeline_layout))?)
+        Ok(self.table.push(pipeline_layout)?)
     }
 
     fn create_bind_group(
@@ -443,13 +354,6 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         device: Resource<webgpu::GpuDevice>,
         descriptor: webgpu::GpuBindGroupDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuBindGroup>> {
-        let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
-
-        // Views created for `GpuBindingResource::GpuTexture`. The bind group keeps its own reference to each one, so they're released once it's created.
-        let mut implicit_views = Vec::new();
-
         // not using to_core for conversion since we need instance or self for `GpuBindingResource::GpuTexture`
         let descriptor = wgpu_core::binding_model::BindGroupDescriptor {
             label: descriptor.label.map(|l| l.into()),
@@ -481,12 +385,12 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
                             )
                         }
                         webgpu::GpuBindingResource::GpuTexture(texture) => {
+                            // The bind group keeps its own reference to the view, so it's released along with the bind group.
+                            // https://docs.rs/wgpu-core/31.0.1/src/wgpu_core/device/resource.rs.html#3609
                             let view =
                                 webgpu::HostGpuTexture::create_view(self, texture, None).unwrap();
                             let view = self.table.delete(view).unwrap();
-                            let view_id = *view;
-                            implicit_views.push(view);
-                            wgpu_core::binding_model::BindingResource::TextureView(view_id)
+                            wgpu_core::binding_model::BindingResource::TextureView(view)
                         }
                         webgpu::GpuBindingResource::GpuTextureView(texture_view) => {
                             wgpu_core::binding_model::BindingResource::TextureView(
@@ -498,14 +402,13 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
                 .collect(),
         };
 
-        let (bind_group, err) =
-            self.instance
-                .device_create_bind_group(device_id, &descriptor, None);
-        drop(implicit_views);
+        let bind_group = self
+            .table
+            .get(&device)?
+            .device
+            .create_bind_group(&descriptor);
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(Owned::new(self.instance, bind_group))?)
+        Ok(self.table.push(bind_group)?)
     }
 
     fn create_compute_pipeline(
@@ -514,21 +417,12 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuComputePipelineDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuComputePipeline>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
-        let (compute_pipeline_id, err) = self.instance.device_create_compute_pipeline(
-            device_id,
-            &descriptor.to_core(self.table),
-            None,
-        );
+        let compute_pipeline = device
+            .device
+            .create_compute_pipeline(descriptor.to_core(self.table));
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(ComputePipeline {
-            compute_pipeline_id: Owned::new(self.instance, compute_pipeline_id),
-            error_handler,
-        })?)
+        Ok(self.table.push(compute_pipeline)?)
     }
 
     fn create_render_bundle_encoder(
@@ -537,20 +431,10 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuRenderBundleEncoderDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuRenderBundleEncoder>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
-        let render_bundle_encoder = wgpu_core::command::RenderBundleEncoder::new(
-            &descriptor.to_core(self.table),
-            None,
-            device_id,
-        )?;
-        let render_bundle_encoder =
-            self.table
-                .push(RenderBundleEncoder::new(RenderBundleEncoderInner {
-                    render_bundle_encoder,
-                    error_handler,
-                }))?;
-        Ok(render_bundle_encoder)
+        let render_bundle_encoder = device
+            .device
+            .create_render_bundle_encoder(&descriptor.to_core(self.table));
+        Ok(self.table.push(*render_bundle_encoder)?)
     }
 
     fn create_query_set(
@@ -559,19 +443,15 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuQuerySetDescriptor,
     ) -> wasmtime::Result<Result<Resource<webgpu::GpuQuerySet>, webgpu::CreateQuerySetError>> {
         let device = self.table.get(&device)?;
-        let device_id = *device.device_id();
-        let error_handler = Arc::clone(&device.error_handler);
 
         let type_ = descriptor.type_;
         let count = descriptor.count;
-        let (query_set, err) =
-            self.instance
-                .device_create_query_set(device_id, &descriptor.to_core(self.table), None);
-
-        error_handler.handle_possible_error(err);
+        let query_set = device
+            .device
+            .create_query_set(&descriptor.to_core(self.table));
 
         Ok(Ok(self.table.push(QuerySet {
-            query_set_id: Owned::new(self.instance, query_set),
+            query_set,
             type_,
             count,
         })?))
@@ -615,24 +495,13 @@ impl<T: Send + WasiWebGpuCtxView> webgpu::HostGpuDeviceWithStore<T> for crate::H
         accessor.with(|mut access| {
             let ctx = access.get();
             let device = ctx.table.get(&device)?;
-            let device_id = *device.device_id();
-            let error_handler = Arc::clone(&device.error_handler);
-
-            let (compute_pipeline_id, err) = ctx.instance.device_create_compute_pipeline(
-                device_id,
-                &descriptor.to_core(ctx.table),
-                None,
-            );
-
-            let compute_pipeline_id = Owned::new(ctx.instance, compute_pipeline_id);
-            if let Some(error) = create_pipeline_error(err) {
-                return Ok(Err(error));
-            }
-
-            Ok(Ok(ctx.table.push(ComputePipeline {
-                compute_pipeline_id,
-                error_handler,
-            })?))
+            let descriptor = descriptor.to_core(ctx.table);
+            Ok(
+                match device.device.create_compute_pipeline_or_error(descriptor) {
+                    Ok(compute_pipeline) => Ok(ctx.table.push(compute_pipeline)?),
+                    Err(error) => Err(create_pipeline_error(error)),
+                },
+            )
         })
     }
 
@@ -645,25 +514,14 @@ impl<T: Send + WasiWebGpuCtxView> webgpu::HostGpuDeviceWithStore<T> for crate::H
         accessor.with(|mut access| {
             let ctx = access.get();
             let device = ctx.table.get(&device)?;
-            let device_id = *device.device_id();
-            let error_handler = Arc::clone(&device.error_handler);
-
-            let (render_pipeline_id, err) = ctx.instance.device_create_render_pipeline(
-                device_id,
-                &descriptor.to_core(ctx.table),
-                None,
-            );
-
-            let render_pipeline_id = Owned::new(ctx.instance, render_pipeline_id);
-            if let Some(error) = create_pipeline_error(err) {
-                return Ok(Err(error));
-            }
-
-            let render_pipeline = ctx.table.push(RenderPipeline {
-                render_pipeline_id,
-                error_handler,
-            })?;
-            Ok(Ok(render_pipeline))
+            let descriptor: wgpu_core::pipeline::ResolvedGeneralRenderPipelineDescriptor =
+                descriptor.to_core(ctx.table).into();
+            Ok(
+                match device.device.create_render_pipeline_or_error(descriptor) {
+                    Ok(render_pipeline) => Ok(ctx.table.push(render_pipeline)?),
+                    Err(error) => Err(create_pipeline_error(error)),
+                },
+            )
         })
     }
 
@@ -723,22 +581,17 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         descriptor: Option<webgpu::GpuTextureViewDescriptor>,
     ) -> wasmtime::Result<Resource<webgpu::GpuTextureView>> {
         let texture = self.table.get(&texture)?;
-        let texture_id = *texture.texture_id;
-        let error_handler = Arc::clone(&texture.error_handler);
-        let (texture_view, err) = self.instance.texture_create_view(
-            texture_id,
+        let texture_view = texture.create_view(
             &descriptor
                 .map(|d| d.to_core(self.table))
+                .transpose()?
                 .unwrap_or(wgpu_core::resource::TextureViewDescriptor::default()),
-            None,
         );
-        error_handler.handle_possible_error(err);
-        Ok(self.table.push(Owned::new(self.instance, texture_view))?)
+        Ok(self.table.push(texture_view)?)
     }
 
     fn destroy(&mut self, texture: Resource<webgpu::GpuTexture>) -> wasmtime::Result<()> {
-        let texture = *self.table.get(&texture)?.texture_id;
-        self.instance.texture_destroy(texture);
+        self.table.get(&texture)?.destroy();
         Ok(())
     }
 
@@ -747,7 +600,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuIntegerCoordinateOut> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.width)
+        Ok(texture.descriptor().size.width)
     }
 
     fn height(
@@ -755,7 +608,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuIntegerCoordinateOut> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.height)
+        Ok(texture.descriptor().size.height)
     }
 
     fn depth_or_array_layers(
@@ -763,7 +616,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuIntegerCoordinateOut> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.depth_or_array_layers)
+        Ok(texture.descriptor().size.depth_or_array_layers)
     }
 
     fn mip_level_count(
@@ -771,7 +624,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuIntegerCoordinateOut> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.mip_level_count)
+        Ok(texture.descriptor().mip_level_count)
     }
 
     fn sample_count(
@@ -779,7 +632,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuSize32Out> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.sample_count)
+        Ok(texture.descriptor().sample_count)
     }
 
     fn dimension(
@@ -787,7 +640,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuTextureDimension> {
         let texture = self.table.get(&texture)?;
-        Ok(texture.dimension.into())
+        Ok(texture.descriptor().dimension.into())
     }
 
     fn format(
@@ -795,7 +648,7 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuTextureFormat> {
         let texture = self.table.get(&texture)?;
-        texture.format.try_into()
+        texture.descriptor().format.try_into()
     }
 
     fn usage(
@@ -803,14 +656,18 @@ impl<'a> webgpu::HostGpuTexture for WasiWebGpuCtx<'a> {
         texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<webgpu::GpuTextureUsage> {
         let texture = self.table.get(&texture)?;
-        texture.usage.try_into()
+        texture.descriptor().usage.try_into()
     }
 
     fn texture_binding_view_dimension(
         &mut self,
-        _texture: Resource<webgpu::GpuTexture>,
+        texture: Resource<webgpu::GpuTexture>,
     ) -> wasmtime::Result<Option<webgpu::GpuTextureViewDimension>> {
-        bail!("TODO: gpu-texture.texture-binding-view-dimension")
+        Ok(self
+            .table
+            .get(&texture)?
+            .texture_binding_view_dimension()
+            .map(|d| d.into()))
     }
 
     fn label(&mut self, _self_: Resource<webgpu::GpuTexture>) -> wasmtime::Result<String> {
@@ -895,7 +752,13 @@ impl<T: Send> webgpu::HostGpuShaderModuleWithStore<T> for crate::HasWasiWebGpuCt
     ) -> wasmtime::Result<Resource<webgpu::GpuCompilationInfo>> {
         accessor.with(|mut access| {
             let table = access.get().table;
-            let messages = Arc::clone(&table.get(&shader)?.compilation_messages);
+            let messages = table
+                .get(&shader)?
+                .compilation_info()
+                .messages
+                .iter()
+                .map(Into::into)
+                .collect();
             Ok(table.push(CompilationInfo { messages })?)
         })
     }
@@ -919,14 +782,8 @@ impl<'a> webgpu::HostGpuRenderPipeline for WasiWebGpuCtx<'a> {
         pipeline: Resource<RenderPipeline>,
         index: u32,
     ) -> wasmtime::Result<Resource<webgpu::GpuBindGroupLayout>> {
-        let pipeline = self.table.get(&pipeline)?;
-        let pipeline_id = *pipeline.render_pipeline_id;
-        let error_handler = Arc::clone(&pipeline.error_handler);
-        let (layout, err) =
-            self.instance
-                .render_pipeline_get_bind_group_layout(pipeline_id, index, None);
-        error_handler.handle_possible_error(err);
-        Ok(self.table.push(Owned::new(self.instance, layout))?)
+        let layout = self.table.get(&pipeline)?.get_bind_group_layout(index);
+        Ok(self.table.push(layout)?)
     }
 
     fn drop(&mut self, pipeline: Resource<webgpu::GpuRenderPipeline>) -> wasmtime::Result<()> {
@@ -940,8 +797,7 @@ impl<'a> webgpu::HostGpuAdapter for WasiWebGpuCtx<'a> {
         &mut self,
         adapter: Resource<webgpu::GpuAdapter>,
     ) -> wasmtime::Result<Resource<webgpu::GpuSupportedFeatures>> {
-        let adapter = ***self.table.get(&adapter)?;
-        let features = self.instance.adapter_features(adapter);
+        let features = self.table.get(&adapter)?.features();
         Ok(self.table.push(features)?)
     }
 
@@ -949,8 +805,7 @@ impl<'a> webgpu::HostGpuAdapter for WasiWebGpuCtx<'a> {
         &mut self,
         adapter: Resource<webgpu::GpuAdapter>,
     ) -> wasmtime::Result<Resource<webgpu::GpuSupportedLimits>> {
-        let adapter = ***self.table.get(&adapter)?;
-        let limits = self.instance.adapter_limits(adapter);
+        let limits = self.table.get(&adapter)?.limits();
         Ok(self.table.push(limits)?)
     }
 
@@ -958,8 +813,7 @@ impl<'a> webgpu::HostGpuAdapter for WasiWebGpuCtx<'a> {
         &mut self,
         adapter: Resource<webgpu::GpuAdapter>,
     ) -> wasmtime::Result<Resource<webgpu::GpuAdapterInfo>> {
-        let adapter_id = ***self.table.get(&adapter)?;
-        let info = self.instance.adapter_get_info(adapter_id);
+        let info = self.table.get(&adapter)?.get_info();
         Ok(self.table.push(info)?)
     }
 
@@ -995,7 +849,9 @@ impl<T: Send> webgpu::HostGpuAdapterWithStore<T> for crate::HasWasiWebGpuCtx {
                         },
                         None => wgpu_types::Limits::defaults(),
                     },
-                    // TODO: use descriptor.default_queue?
+                    default_queue: wgpu_types::QueueDescriptor {
+                        label: desc.default_queue.and_then(|q| q.label).map(|l| l.into()),
+                    },
                     // trace is not present in WebGPU
                     trace: wgpu_types::Trace::default(),
                     // Don't enable any experimental features
@@ -1006,22 +862,11 @@ impl<T: Send> webgpu::HostGpuAdapterWithStore<T> for crate::HasWasiWebGpuCtx {
                 None => wgpu_types::DeviceDescriptor::default(),
             };
 
-            let device_queue_result =
-                ctx.instance
-                    .adapter_request_device(**adapter, &descriptor, None, None);
+            let device_queue_result = adapter.request_device(&descriptor);
 
             Ok(match device_queue_result {
-                Ok((device_id, queue_id)) => {
-                    let (on_lost, lost) = DeviceLost::new();
-                    ctx.instance
-                        .device_set_device_lost_closure(device_id, on_lost);
-                    let device = table.push(Device {
-                        device: Arc::new(Owned::new(ctx.instance, device_id)),
-                        queue: Arc::new(Owned::new(ctx.instance, queue_id)),
-                        adapter,
-                        error_handler: Arc::new(ErrorHandler::default()),
-                        lost,
-                    })?;
+                Ok((device, queue)) => {
+                    let device = table.push(Device::new(device, queue))?;
                     Ok(device)
                 }
 
@@ -1070,14 +915,9 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<()> {
         let command_buffers = val
             .into_iter()
-            .map(|buffer| Ok(**self.table.get(&buffer)?))
+            .map(|buffer| Ok(Arc::clone(self.table.get(&buffer)?)))
             .collect::<wasmtime::Result<Vec<_>>>()?;
-        let queue = self.table.get(&queue)?;
-        let result = self
-            .instance
-            .queue_submit(**queue.queue, &command_buffers)
-            .map_err(|(_, err)| err);
-        queue.error_handler.handle_possible_error(result.err());
+        self.table.get(&queue)?.submit(&command_buffers);
         Ok(())
     }
 
@@ -1090,7 +930,7 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
         data_offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<Result<(), webgpu::WriteBufferError>> {
-        let buffer_id = *self.table.get(&buffer)?.buffer_id;
+        let buffer = &self.table.get(&buffer)?.buffer;
         let queue = self.table.get(&queue)?;
         // https://www.w3.org/TR/webgpu/#dom-gpuqueue-writebuffer
         // From the spec:
@@ -1131,10 +971,7 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
                 data.len()
             ));
         }
-        let result =
-            self.instance
-                .queue_write_buffer(**queue.queue, buffer_id, buffer_offset, data);
-        queue.error_handler.handle_possible_error(result.err());
+        queue.write_buffer(Arc::clone(buffer), buffer_offset, data);
         Ok(Ok(()))
     }
 
@@ -1149,15 +986,9 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
         let destination = destination.to_core(self.table);
         let data_layout = data_layout.to_core(self.table);
         let size = size.to_core(self.table);
-        let queue = self.table.get(&queue)?;
-        let result = self.instance.queue_write_texture(
-            **queue.queue,
-            &destination,
-            &data,
-            &data_layout,
-            &size,
-        );
-        queue.error_handler.handle_possible_error(result.err());
+        self.table
+            .get(&queue)?
+            .write_texture(destination, &data, &data_layout, &size);
         Ok(())
     }
 
@@ -1186,14 +1017,12 @@ impl<T: Send> webgpu::HostGpuQueueWithStore<T> for crate::HasWasiWebGpuCtx {
     ) -> wasmtime::Result<()> {
         let receiver = accessor.with(|mut access| -> wasmtime::Result<_> {
             let ctx = access.get();
-            let queue_id = **ctx.table.get(&queue)?.queue;
             let (sender, receiver) = oneshot::channel();
-            ctx.instance.queue_on_submitted_work_done(
-                queue_id,
-                Box::new(move || {
+            ctx.table
+                .get(&queue)?
+                .on_submitted_work_done(Box::new(move || {
                     let _ = sender.send(());
-                }),
-            );
+                }));
             ctx.request_poll();
             Ok(receiver)
         })?;
@@ -1210,14 +1039,12 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         descriptor: webgpu::GpuRenderPassDescriptor,
     ) -> wasmtime::Result<Resource<webgpu::GpuRenderPassEncoder>> {
         let command_encoder = self.table.get(&command_encoder)?;
-        let command_encoder_id = *command_encoder.command_encoder_id;
-        let error_handler = Arc::clone(&command_encoder.error_handler);
         let timestamp_writes = descriptor.timestamp_writes.map(|tw| tw.to_core(self.table));
         // can't use to_core because depth_stencil_attachment is Option<&x>.
         let depth_stencil_attachment = descriptor
             .depth_stencil_attachment
             .map(|d| d.to_core(self.table));
-        let descriptor = wgpu_core::command::RenderPassDescriptor {
+        let descriptor = wgpu_core::command::ResolvedRenderPassDescriptor {
             label: descriptor.label.map(|l| l.into()),
             color_attachments: descriptor
                 .color_attachments
@@ -1229,18 +1056,14 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
             timestamp_writes,
             occlusion_query_set: descriptor
                 .occlusion_query_set
-                .map(|oqs| *self.table.get(&oqs).unwrap().query_set_id),
+                .map(|oqs| Arc::clone(&self.table.get(&oqs).unwrap().query_set)),
             // multiview_mask is not present in WebGPU
             multiview_mask: None,
             // TODO: self.max_draw_count not used
         };
-        let (render_pass, err) = self
-            .instance
-            .command_encoder_begin_render_pass(command_encoder_id, &descriptor);
+        let render_pass = command_encoder.begin_render_pass(descriptor);
 
-        error_handler.handle_possible_error(err);
-
-        Ok(self.table.push(RenderPassEncoder::new(render_pass))?)
+        Ok(self.table.push(render_pass)?)
     }
 
     fn finish(
@@ -1249,20 +1072,12 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         descriptor: Option<webgpu::GpuCommandBufferDescriptor>,
     ) -> wasmtime::Result<Resource<webgpu::GpuCommandBuffer>> {
         let command_encoder = self.table.get(&command_encoder)?;
-        let command_encoder_id = *command_encoder.command_encoder_id;
-        let error_handler = Arc::clone(&command_encoder.error_handler);
-        let (command_buffer, err) = self.instance.command_encoder_finish(
-            command_encoder_id,
+        let command_buffer = command_encoder.finish(
             &descriptor
                 .map(|d| d.to_core(self.table))
                 .unwrap_or(wgpu_types::CommandBufferDescriptor::default()),
-            None,
         );
-        // dropping the label.
-        // TODO: reconsider when implementing real labels.
-        let err = err.map(|(_label, err)| err);
-        error_handler.handle_possible_error(err);
-        Ok(self.table.push(Owned::new(self.instance, command_buffer))?)
+        Ok(self.table.push(command_buffer)?)
     }
 
     fn begin_compute_pass(
@@ -1271,10 +1086,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         descriptor: Option<webgpu::GpuComputePassDescriptor>,
     ) -> wasmtime::Result<Resource<webgpu::GpuComputePassEncoder>> {
         let command_encoder = self.table.get(&command_encoder)?;
-        let command_encoder_id = *command_encoder.command_encoder_id;
-        let error_handler = Arc::clone(&command_encoder.error_handler);
-        let (compute_pass, err) = self.instance.command_encoder_begin_compute_pass(
-            command_encoder_id,
+        let compute_pass = command_encoder.begin_compute_pass(
             // can't use to_core because timestamp_writes is Option<&x>.
             &wgpu_core::command::ComputePassDescriptor {
                 // TODO: can we get rid of the clone here?
@@ -1285,8 +1097,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
                     .and_then(|d| d.timestamp_writes.map(|tw| tw.to_core(self.table))),
             },
         );
-        error_handler.handle_possible_error(err);
-        Ok(self.table.push(ComputePassEncoder::new(compute_pass))?)
+        Ok(self.table.push(compute_pass)?)
     }
 
     fn copy_buffer_to_buffer(
@@ -1298,19 +1109,17 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         destination_offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        let source = *self.table.get(&source)?.buffer_id;
-        let destination = *self.table.get(&destination)?.buffer_id;
+        let source = &self.table.get(&source)?.buffer;
+        let destination = &self.table.get(&destination)?.buffer;
         // https://www.w3.org/TR/webgpu/#dom-gpucommandencoder-copybuffertobuffer
         // Note: wasi:webgpu uses `option` for offsets in lieu of the shorthand overload
-        self.instance.command_encoder_copy_buffer_to_buffer(
-            command_encoder,
-            source,
+        self.table.get(&command_encoder)?.copy_buffer_to_buffer(
+            Arc::clone(source),
             source_offset.unwrap_or(0),
-            destination,
+            Arc::clone(destination),
             destination_offset.unwrap_or(0),
             size,
-        )?;
+        );
         Ok(())
     }
 
@@ -1321,13 +1130,11 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         destination: webgpu::GpuTexelCopyTextureInfo,
         copy_size: webgpu::GpuExtent3D,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance.command_encoder_copy_buffer_to_texture(
-            command_encoder,
+        self.table.get(&command_encoder)?.copy_buffer_to_texture(
             &source.to_core(self.table),
             &destination.to_core(self.table),
             &copy_size.to_core(self.table),
-        )?;
+        );
         Ok(())
     }
 
@@ -1338,13 +1145,11 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         destination: webgpu::GpuTexelCopyBufferInfo,
         copy_size: webgpu::GpuExtent3D,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance.command_encoder_copy_texture_to_buffer(
-            command_encoder,
+        self.table.get(&command_encoder)?.copy_texture_to_buffer(
             &source.to_core(self.table),
             &destination.to_core(self.table),
             &copy_size.to_core(self.table),
-        )?;
+        );
         Ok(())
     }
 
@@ -1355,13 +1160,11 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         destination: webgpu::GpuTexelCopyTextureInfo,
         copy_size: webgpu::GpuExtent3D,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance.command_encoder_copy_texture_to_texture(
-            command_encoder,
+        self.table.get(&command_encoder)?.copy_texture_to_texture(
             &source.to_core(self.table),
             &destination.to_core(self.table),
             &copy_size.to_core(self.table),
-        )?;
+        );
         Ok(())
     }
 
@@ -1372,15 +1175,13 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let buffer_id = *self.table.get(&buffer)?.buffer_id;
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
+        let buffer = &self.table.get(&buffer)?.buffer;
         // https://www.w3.org/TR/webgpu/#gpucommandencoder
-        self.instance.command_encoder_clear_buffer(
-            command_encoder,
-            buffer_id,
+        self.table.get(&command_encoder)?.clear_buffer(
+            Arc::clone(buffer),
             offset.unwrap_or(0),
             size,
-        )?;
+        );
         Ok(())
     }
 
@@ -1393,17 +1194,15 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         destination: Resource<webgpu::GpuBuffer>,
         destination_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let query_set_id = *self.table.get(&query_set)?.query_set_id;
-        let destination = *self.table.get(&destination)?.buffer_id;
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance.command_encoder_resolve_query_set(
-            command_encoder,
-            query_set_id,
+        let query_set = &self.table.get(&query_set)?.query_set;
+        let destination = &self.table.get(&destination)?.buffer;
+        self.table.get(&command_encoder)?.resolve_query_set(
+            Arc::clone(query_set),
             first_query,
             query_count,
-            destination,
+            Arc::clone(destination),
             destination_offset,
-        )?;
+        );
         Ok(())
     }
 
@@ -1426,9 +1225,9 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         command_encoder: Resource<CommandEncoder>,
         group_label: String,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance
-            .command_encoder_push_debug_group(command_encoder, &group_label)?;
+        self.table
+            .get(&command_encoder)?
+            .push_debug_group(&group_label);
         Ok(())
     }
 
@@ -1436,9 +1235,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         command_encoder: Resource<CommandEncoder>,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance
-            .command_encoder_pop_debug_group(command_encoder)?;
+        self.table.get(&command_encoder)?.pop_debug_group();
         Ok(())
     }
 
@@ -1447,9 +1244,9 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         command_encoder: Resource<CommandEncoder>,
         marker_label: String,
     ) -> wasmtime::Result<()> {
-        let command_encoder = *self.table.get(&command_encoder)?.command_encoder_id;
-        self.instance
-            .command_encoder_insert_debug_marker(command_encoder, &marker_label)?;
+        self.table
+            .get(&command_encoder)?
+            .insert_debug_marker(&marker_label);
         Ok(())
     }
 
@@ -1462,48 +1259,43 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
 impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
     fn set_pipeline(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         pipeline: Resource<webgpu::GpuRenderPipeline>,
     ) -> wasmtime::Result<()> {
-        let pipeline_id = *self.table.get(&pipeline)?.render_pipeline_id;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_set_pipeline(render_pass, pipeline_id)?;
+        let pipeline = Arc::clone(self.table.get(&pipeline)?);
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_pipeline(pipeline);
         Ok(())
     }
 
     fn draw(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         vertex_count: webgpu::GpuSize32,
         instance_count: Option<webgpu::GpuSize32>,
         first_vertex: Option<webgpu::GpuSize32>,
         first_instance: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
         // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
-        self.instance.render_pass_draw(
-            render_pass,
+        render_pass.draw(
             vertex_count,
             instance_count.unwrap_or(1),
             first_vertex.unwrap_or(0),
             first_instance.unwrap_or(0),
-        )?;
+        );
         Ok(())
     }
 
-    fn end(&mut self, render_pass: Resource<RenderPassEncoder>) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let mut render_pass = render_pass.take().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_end(&mut render_pass)?;
+    fn end(&mut self, render_pass: Resource<webgpu::GpuRenderPassEncoder>) -> wasmtime::Result<()> {
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.end();
         Ok(())
     }
 
     fn set_viewport(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         x: f32,
         y: f32,
         width: f32,
@@ -1511,104 +1303,87 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         min_depth: f32,
         max_depth: f32,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_set_viewport(
-            render_pass,
-            x,
-            y,
-            width,
-            height,
-            min_depth,
-            max_depth,
-        )?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_viewport(x, y, width, height, min_depth, max_depth);
         Ok(())
     }
 
     fn set_scissor_rect(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         x: webgpu::GpuIntegerCoordinate,
         y: webgpu::GpuIntegerCoordinate,
         width: webgpu::GpuIntegerCoordinate,
         height: webgpu::GpuIntegerCoordinate,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_set_scissor_rect(render_pass, x, y, width, height)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_scissor_rect(x, y, width, height);
         Ok(())
     }
 
     fn set_blend_constant(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         color: webgpu::GpuColor,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_set_blend_constant(render_pass, color.into())?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_blend_constant(color.into());
         Ok(())
     }
 
     fn set_stencil_reference(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         reference: webgpu::GpuStencilValue,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_set_stencil_reference(render_pass, reference)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_stencil_reference(reference);
         Ok(())
     }
 
     fn begin_occlusion_query(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         query_index: webgpu::GpuSize32,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_begin_occlusion_query(render_pass, query_index)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.begin_occlusion_query(query_index);
         Ok(())
     }
 
     fn end_occlusion_query(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_end_occlusion_query(render_pass)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.end_occlusion_query();
         Ok(())
     }
 
     fn execute_bundles(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         bundles: Vec<Resource<webgpu::GpuRenderBundle>>,
     ) -> wasmtime::Result<()> {
         let render_bundle_ids = bundles
             .iter()
-            .map(|bundle| self.table.get(bundle).map(|id| **id))
+            .map(|bundle| self.table.get(bundle).map(Arc::clone))
             .collect::<Result<Vec<_>, _>>()?;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_execute_bundles(render_pass, &render_bundle_ids)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.execute_bundles(&render_bundle_ids);
         Ok(())
     }
 
-    fn label(&mut self, _self_: Resource<RenderPassEncoder>) -> wasmtime::Result<String> {
+    fn label(
+        &mut self,
+        _self_: Resource<webgpu::GpuRenderPassEncoder>,
+    ) -> wasmtime::Result<String> {
         bail!("TODO: gpu-render-pass-encoder.label")
     }
 
     fn set_label(
         &mut self,
-        _self_: Resource<RenderPassEncoder>,
+        _self_: Resource<webgpu::GpuRenderPassEncoder>,
         _label: String,
     ) -> wasmtime::Result<()> {
         bail!("TODO: gpu-render-pass-encoder.set-label")
@@ -1616,41 +1391,36 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
 
     fn push_debug_group(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         group_label: String,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_push_debug_group(render_pass, &group_label, 0)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.push_debug_group(&group_label, 0);
         Ok(())
     }
 
     fn pop_debug_group(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_pop_debug_group(render_pass)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.pop_debug_group();
         Ok(())
     }
 
     fn insert_debug_marker(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         marker_label: String,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_insert_debug_marker(render_pass, &marker_label, 0)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.insert_debug_marker(&marker_label, 0);
         Ok(())
     }
 
     fn set_bind_group(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         index: webgpu::GpuIndex32,
         bind_group: Option<Resource<webgpu::GpuBindGroup>>,
         dynamic_offsets_data: Option<Vec<webgpu::GpuBufferDynamicOffset>>,
@@ -1658,10 +1428,9 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         dynamic_offsets_data_length: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<Result<(), webgpu::SetBindGroupError>> {
         let bind_group = bind_group
-            .map(|bind_group| self.table.get(&bind_group).map(|id| **id))
+            .map(|bind_group| self.table.get(&bind_group).map(Arc::clone))
             .transpose()?;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
+        let render_pass = self.table.get_mut(&render_pass)?;
         // https://www.w3.org/TR/webgpu/#programmable-passes
         let dynamic_offsets = match dynamic_offsets(
             dynamic_offsets_data.as_deref(),
@@ -1672,125 +1441,95 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
-        self.instance.render_pass_set_bind_group(
-            render_pass,
-            index,
-            bind_group,
-            dynamic_offsets,
-        )?;
+        render_pass.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
 
     fn set_index_buffer(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         buffer: Resource<webgpu::GpuBuffer>,
         index_format: webgpu::GpuIndexFormat,
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let buffer_id = *self.table.get(&buffer)?.buffer_id;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_set_index_buffer(
-            render_pass,
-            buffer_id,
+        let buffer = Arc::clone(&self.table.get(&buffer)?.buffer);
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_index_buffer(
+            buffer,
             index_format.into(),
             // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
             offset.unwrap_or(0),
-            // TODO: wgpu-core can't yet express a size of 0 (an empty binding). Fixed upstream in https://github.com/gfx-rs/wgpu/pull/9848, should be fixed in the next release.
-            match size {
-                Some(size) => Some(NonZeroU64::new(size).ok_or_else(|| {
-                    wasmtime::Error::msg("a buffer binding size of 0 is not supported yet")
-                })?),
-                None => None,
-            },
-        )?;
+            size,
+        );
         Ok(())
     }
 
     fn set_vertex_buffer(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         slot: webgpu::GpuIndex32,
         buffer: Option<Resource<webgpu::GpuBuffer>>,
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let buffer_id = match buffer {
-            Some(buffer) => Some(*self.table.get(&buffer)?.buffer_id),
-            None => None,
-        };
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_set_vertex_buffer(
-            render_pass,
+        let buffer = buffer
+            .map(|buffer| self.table.get(&buffer))
+            .transpose()?
+            .map(|buffer| Arc::clone(&buffer.buffer));
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.set_vertex_buffer(
             slot,
-            buffer_id,
+            buffer,
             // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
             offset.unwrap_or(0),
-            // TODO: wgpu-core can't yet express a size of 0 (an empty binding). Fixed upstream in https://github.com/gfx-rs/wgpu/pull/9848, should be fixed in the next release.
-            match size {
-                Some(size) => Some(NonZeroU64::new(size).ok_or_else(|| {
-                    wasmtime::Error::msg("a buffer binding size of 0 is not supported yet")
-                })?),
-                None => None,
-            },
-        )?;
+            size,
+        );
         Ok(())
     }
 
     fn draw_indexed(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         index_count: webgpu::GpuSize32,
         instance_count: Option<webgpu::GpuSize32>,
         first_index: Option<webgpu::GpuSize32>,
         base_vertex: Option<webgpu::GpuSignedOffset32>,
         first_instance: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<()> {
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_draw_indexed(
-            render_pass,
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.draw_indexed(
             index_count,
             // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
             instance_count.unwrap_or(1),
             first_index.unwrap_or(0),
             base_vertex.unwrap_or(0),
             first_instance.unwrap_or(0),
-        )?;
+        );
         Ok(())
     }
 
     fn draw_indirect(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         indirect_buffer: Resource<webgpu::GpuBuffer>,
         indirect_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let indirect_buffer = *self.table.get(&indirect_buffer)?.buffer_id;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .render_pass_draw_indirect(render_pass, indirect_buffer, indirect_offset)?;
+        let indirect_buffer = Arc::clone(&self.table.get(&indirect_buffer)?.buffer);
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.draw_indirect(indirect_buffer, indirect_offset);
         Ok(())
     }
 
     fn draw_indexed_indirect(
         &mut self,
-        render_pass: Resource<RenderPassEncoder>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
         indirect_buffer: Resource<webgpu::GpuBuffer>,
         indirect_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let indirect_buffer = *self.table.get(&indirect_buffer)?.buffer_id;
-        let mut render_pass = self.table.get_mut(&render_pass)?.lock();
-        let render_pass = render_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.render_pass_draw_indexed_indirect(
-            render_pass,
-            indirect_buffer,
-            indirect_offset,
-        )?;
+        let indirect_buffer = Arc::clone(&self.table.get(&indirect_buffer)?.buffer);
+        let render_pass = self.table.get_mut(&render_pass)?;
+        render_pass.draw_indexed_indirect(indirect_buffer, indirect_offset);
         Ok(())
     }
 
@@ -1805,7 +1544,10 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         bail!("TODO: gpu-render-pass-encoder.set-immediates")
     }
 
-    fn drop(&mut self, render_pass: Resource<RenderPassEncoder>) -> wasmtime::Result<()> {
+    fn drop(
+        &mut self,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
+    ) -> wasmtime::Result<()> {
         self.table.delete(render_pass)?;
         Ok(())
     }
@@ -1964,11 +1706,9 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         compute_pass: Resource<webgpu::GpuComputePassEncoder>,
         pipeline: Resource<webgpu::GpuComputePipeline>,
     ) -> wasmtime::Result<()> {
-        let pipeline = *self.table.get(&pipeline)?.compute_pipeline_id;
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .compute_pass_set_pipeline(compute_pass, pipeline)?;
+        let pipeline = Arc::clone(self.table.get(&pipeline)?);
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.set_pipeline(pipeline);
         Ok(())
     }
 
@@ -1979,15 +1719,13 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         workgroup_count_y: Option<webgpu::GpuSize32>,
         workgroup_count_z: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<()> {
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
         // https://www.w3.org/TR/webgpu/#gpucomputepassencoder
-        self.instance.compute_pass_dispatch_workgroups(
-            compute_pass,
+        compute_pass.dispatch_workgroups(
             workgroup_count_x,
             workgroup_count_y.unwrap_or(1),
             workgroup_count_z.unwrap_or(1),
-        )?;
+        );
         Ok(())
     }
 
@@ -1997,14 +1735,9 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         indirect_buffer: Resource<webgpu::GpuBuffer>,
         indirect_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let indirect_buffer = *self.table.get(&indirect_buffer)?.buffer_id;
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.compute_pass_dispatch_workgroups_indirect(
-            compute_pass,
-            indirect_buffer,
-            indirect_offset,
-        )?;
+        let indirect_buffer = Arc::clone(&self.table.get(&indirect_buffer)?.buffer);
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.dispatch_workgroups_indirect(indirect_buffer, indirect_offset);
         Ok(())
     }
 
@@ -2012,9 +1745,8 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         compute_pass: Resource<webgpu::GpuComputePassEncoder>,
     ) -> wasmtime::Result<()> {
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let mut compute_pass = compute_pass.take().ok_or_else(encoder_ended)?;
-        self.instance.compute_pass_end(&mut compute_pass)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.end();
         Ok(())
     }
 
@@ -2038,10 +1770,8 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         compute_pass: Resource<webgpu::GpuComputePassEncoder>,
         group_label: String,
     ) -> wasmtime::Result<()> {
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .compute_pass_push_debug_group(compute_pass, &group_label, 0)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.push_debug_group(&group_label, 0);
         Ok(())
     }
 
@@ -2049,9 +1779,8 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         compute_pass: Resource<webgpu::GpuComputePassEncoder>,
     ) -> wasmtime::Result<()> {
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance.compute_pass_pop_debug_group(compute_pass)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.pop_debug_group();
         Ok(())
     }
 
@@ -2060,10 +1789,8 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         compute_pass: Resource<webgpu::GpuComputePassEncoder>,
         label: String,
     ) -> wasmtime::Result<()> {
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
-        self.instance
-            .compute_pass_insert_debug_marker(compute_pass, &label, 0)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
+        compute_pass.insert_debug_marker(&label, 0);
         Ok(())
     }
 
@@ -2077,10 +1804,9 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         dynamic_offsets_data_length: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<Result<(), webgpu::SetBindGroupError>> {
         let bind_group = bind_group
-            .map(|bind_group| self.table.get(&bind_group).map(|id| **id))
+            .map(|bind_group| self.table.get(&bind_group).map(Arc::clone))
             .transpose()?;
-        let mut compute_pass = self.table.get_mut(&compute_pass)?.lock();
-        let compute_pass = compute_pass.as_mut().ok_or_else(encoder_ended)?;
+        let compute_pass = self.table.get_mut(&compute_pass)?;
         // https://www.w3.org/TR/webgpu/#programmable-passes
 
         let dynamic_offsets = match dynamic_offsets(
@@ -2092,12 +1818,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
-        self.instance.compute_pass_set_bind_group(
-            compute_pass,
-            index,
-            bind_group,
-            dynamic_offsets,
-        )?;
+        compute_pass.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
 
@@ -2151,10 +1872,9 @@ impl<'a> webgpu::HostGpuCompilationMessage for WasiWebGpuCtx<'a> {
 
     fn type_(
         &mut self,
-        _message: Resource<webgpu::GpuCompilationMessage>,
+        message: Resource<webgpu::GpuCompilationMessage>,
     ) -> wasmtime::Result<webgpu::GpuCompilationMessageType> {
-        // wgpu-core only reports errors, not warnings or info.
-        Ok(webgpu::GpuCompilationMessageType::Error)
+        Ok(self.table.get(&message)?.message_type)
     }
 
     fn line_num(
@@ -2209,8 +1929,7 @@ impl<'a> webgpu::HostGpuCompilationInfo for WasiWebGpuCtx<'a> {
 }
 impl<'a> webgpu::HostGpuQuerySet for WasiWebGpuCtx<'a> {
     fn destroy(&mut self, query_set: Resource<webgpu::GpuQuerySet>) -> wasmtime::Result<()> {
-        let query_set_id = *self.table.get(&query_set)?.query_set_id;
-        self.instance.query_set_destroy(query_set_id);
+        self.table.get(&query_set)?.query_set.destroy();
         Ok(())
     }
 
@@ -2254,16 +1973,9 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         let descriptor = descriptor
             .map(|d| d.to_core(self.table))
             .unwrap_or(wgpu_types::RenderBundleDescriptor::default());
-        let mut bundle_encoder_lock = self.table.get_mut(&bundle_encoder)?.lock();
-        let mut bundle_encoder = bundle_encoder_lock.take().ok_or_else(encoder_ended)?;
-        drop(bundle_encoder_lock);
-        let (render_bundle, err) = self.instance.render_bundle_encoder_finish(
-            &mut bundle_encoder.render_bundle_encoder,
-            &descriptor,
-            None,
-        );
-        bundle_encoder.error_handler.handle_possible_error(err);
-        Ok(self.table.push(Owned::new(self.instance, render_bundle))?)
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        let render_bundle = bundle_encoder.finish(&descriptor);
+        Ok(self.table.push(render_bundle)?)
     }
 
     fn label(
@@ -2286,15 +1998,8 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         bundle_encoder: Resource<webgpu::GpuRenderBundleEncoder>,
         group_label: String,
     ) -> wasmtime::Result<()> {
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self.instance.render_bundle_encoder_push_debug_group(
-            &mut bundle_encoder.render_bundle_encoder,
-            &group_label,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.push_debug_group(&group_label);
         Ok(())
     }
 
@@ -2302,14 +2007,8 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         &mut self,
         bundle_encoder: Resource<webgpu::GpuRenderBundleEncoder>,
     ) -> wasmtime::Result<()> {
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self
-            .instance
-            .render_bundle_encoder_pop_debug_group(&mut bundle_encoder.render_bundle_encoder);
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.pop_debug_group();
         Ok(())
     }
 
@@ -2318,15 +2017,8 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         bundle_encoder: Resource<webgpu::GpuRenderBundleEncoder>,
         marker_label: String,
     ) -> wasmtime::Result<()> {
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self.instance.render_bundle_encoder_insert_debug_marker(
-            &mut bundle_encoder.render_bundle_encoder,
-            &marker_label,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.insert_debug_marker(&marker_label);
         Ok(())
     }
 
@@ -2339,11 +2031,10 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         dynamic_offsets_data_start: Option<webgpu::GpuSize64>,
         dynamic_offsets_data_length: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<Result<(), webgpu::SetBindGroupError>> {
-        let bind_group_id = bind_group
-            .map(|bind_group| self.table.get(&bind_group).map(|id| **id))
+        let bind_group = bind_group
+            .map(|bind_group| self.table.get(&bind_group).map(Arc::clone))
             .transpose()?;
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
 
         // https://www.w3.org/TR/webgpu/#programmable-passes
         let dynamic_offsets = match dynamic_offsets(
@@ -2355,15 +2046,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
-        let result = self.instance.render_bundle_encoder_set_bind_group(
-            &mut bundle_encoder.render_bundle_encoder,
-            index,
-            bind_group_id,
-            dynamic_offsets,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        bundle_encoder.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
 
@@ -2372,17 +2055,9 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         bundle_encoder: Resource<webgpu::GpuRenderBundleEncoder>,
         pipeline: Resource<RenderPipeline>,
     ) -> wasmtime::Result<()> {
-        let pipeline = self.table.get(&pipeline)?;
-        let pipeline_id = *pipeline.render_pipeline_id;
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self.instance.render_bundle_encoder_set_pipeline(
-            &mut bundle_encoder.render_bundle_encoder,
-            pipeline_id,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let pipeline = Arc::clone(self.table.get(&pipeline)?);
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.set_pipeline(pipeline);
         Ok(())
     }
 
@@ -2394,26 +2069,10 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let buffer_id = *self.table.get(&buffer)?.buffer_id;
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
+        let buffer = Arc::clone(&self.table.get(&buffer)?.buffer);
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
         // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
-        let result = self.instance.render_bundle_encoder_set_index_buffer(
-            &mut bundle_encoder.render_bundle_encoder,
-            buffer_id,
-            index_format.into(),
-            offset.unwrap_or(0),
-            // TODO: wgpu-core can't yet express a size of 0 (an empty binding). Fixed upstream in https://github.com/gfx-rs/wgpu/pull/9848, should be fixed in the next release.
-            match size {
-                Some(size) => Some(NonZeroU64::new(size).ok_or_else(|| {
-                    wasmtime::Error::msg("a buffer binding size of 0 is not supported yet")
-                })?),
-                None => None,
-            },
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        bundle_encoder.set_index_buffer(buffer, index_format.into(), offset.unwrap_or(0), size);
         Ok(())
     }
 
@@ -2425,29 +2084,13 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<()> {
-        let buffer_id = match buffer {
-            Some(buffer) => Some(*self.table.get(&buffer)?.buffer_id),
-            None => None,
-        };
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
+        let buffer = buffer
+            .map(|buffer| self.table.get(&buffer))
+            .transpose()?
+            .map(|buffer| Arc::clone(&buffer.buffer));
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
         // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
-        let result = self.instance.render_bundle_encoder_set_vertex_buffer(
-            &mut bundle_encoder.render_bundle_encoder,
-            slot,
-            buffer_id,
-            offset.unwrap_or(0),
-            // TODO: wgpu-core can't yet express a size of 0 (an empty binding). Fixed upstream in https://github.com/gfx-rs/wgpu/pull/9848, should be fixed in the next release.
-            match size {
-                Some(size) => Some(NonZeroU64::new(size).ok_or_else(|| {
-                    wasmtime::Error::msg("a buffer binding size of 0 is not supported yet")
-                })?),
-                None => None,
-            },
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        bundle_encoder.set_vertex_buffer(slot, buffer, offset.unwrap_or(0), size);
         Ok(())
     }
 
@@ -2459,19 +2102,14 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         first_vertex: Option<webgpu::GpuSize32>,
         first_instance: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<()> {
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
         // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
-        let result = self.instance.render_bundle_encoder_draw(
-            &mut bundle_encoder.render_bundle_encoder,
+        bundle_encoder.draw(
             vertex_count,
             instance_count.unwrap_or(1),
             first_vertex.unwrap_or(0),
             first_instance.unwrap_or(0),
         );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
         Ok(())
     }
 
@@ -2484,20 +2122,15 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         base_vertex: Option<webgpu::GpuSignedOffset32>,
         first_instance: Option<webgpu::GpuSize32>,
     ) -> wasmtime::Result<()> {
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
         // https://www.w3.org/TR/webgpu/#gpurendercommandsmixin
-        let result = self.instance.render_bundle_encoder_draw_indexed(
-            &mut bundle_encoder.render_bundle_encoder,
+        bundle_encoder.draw_indexed(
             index_count,
             instance_count.unwrap_or(1),
             first_index.unwrap_or(0),
             base_vertex.unwrap_or(0),
             first_instance.unwrap_or(0),
         );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
         Ok(())
     }
 
@@ -2507,17 +2140,9 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         indirect_buffer: Resource<webgpu::GpuBuffer>,
         indirect_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let indirect_buffer = *self.table.get(&indirect_buffer)?.buffer_id;
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self.instance.render_bundle_encoder_draw_indirect(
-            &mut bundle_encoder.render_bundle_encoder,
-            indirect_buffer,
-            indirect_offset,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let indirect_buffer = Arc::clone(&self.table.get(&indirect_buffer)?.buffer);
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.draw_indirect(indirect_buffer, indirect_offset);
         Ok(())
     }
 
@@ -2527,17 +2152,9 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         indirect_buffer: Resource<webgpu::GpuBuffer>,
         indirect_offset: webgpu::GpuSize64,
     ) -> wasmtime::Result<()> {
-        let indirect_buffer = *self.table.get(&indirect_buffer)?.buffer_id;
-        let mut bundle_encoder = self.table.get_mut(&bundle_encoder)?.lock();
-        let bundle_encoder = bundle_encoder.as_mut().ok_or_else(encoder_ended)?;
-        let result = self.instance.render_bundle_encoder_draw_indexed_indirect(
-            &mut bundle_encoder.render_bundle_encoder,
-            indirect_buffer,
-            indirect_offset,
-        );
-        bundle_encoder
-            .error_handler
-            .handle_possible_error(result.err());
+        let indirect_buffer = Arc::clone(&self.table.get(&indirect_buffer)?.buffer);
+        let bundle_encoder = self.table.get_mut(&bundle_encoder)?;
+        bundle_encoder.draw_indexed_indirect(indirect_buffer, indirect_offset);
         Ok(())
     }
 
@@ -2575,16 +2192,11 @@ impl<'a> webgpu::HostGpuComputePipeline for WasiWebGpuCtx<'a> {
         compute_pipeline: Resource<webgpu::GpuComputePipeline>,
         index: u32,
     ) -> wasmtime::Result<Resource<webgpu::GpuBindGroupLayout>> {
-        let pipeline = self.table.get(&compute_pipeline)?;
-        let pipeline_id = *pipeline.compute_pipeline_id;
-        let error_handler = Arc::clone(&pipeline.error_handler);
-        let (bind_group_layout, err) =
-            self.instance
-                .compute_pipeline_get_bind_group_layout(pipeline_id, index, None);
-        error_handler.handle_possible_error(err);
-        Ok(self
+        let bind_group_layout = self
             .table
-            .push(Owned::new(self.instance, bind_group_layout))?)
+            .get(&compute_pipeline)?
+            .get_bind_group_layout(index);
+        Ok(self.table.push(bind_group_layout)?)
     }
 
     fn drop(&mut self, pipeline: Resource<webgpu::GpuComputePipeline>) -> wasmtime::Result<()> {
@@ -2672,7 +2284,7 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         buffer: Resource<webgpu::GpuBuffer>,
     ) -> wasmtime::Result<webgpu::GpuSize64Out> {
         let buffer = self.table.get(&buffer)?;
-        Ok(buffer.size)
+        Ok(buffer.buffer.size())
     }
 
     fn usage(
@@ -2680,7 +2292,7 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         buffer: Resource<webgpu::GpuBuffer>,
     ) -> wasmtime::Result<webgpu::GpuBufferUsage> {
         let buffer = self.table.get(&buffer)?;
-        Ok(buffer.usage.try_into().unwrap())
+        Ok(buffer.buffer.usage().try_into().unwrap())
     }
 
     fn map_state(
@@ -2716,16 +2328,14 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         if buffer.map_state != webgpu::GpuBufferMapState::Mapped {
             return operation_error("buffer is not mapped".to_string());
         }
-        let (ptr, len) = match self.instance.buffer_get_mapped_range(
-            *buffer.buffer_id,
-            offset.unwrap_or(0),
-            size,
-        ) {
-            Ok(range) => range,
+        let mapping = match buffer.buffer.get_mapped_range(offset.unwrap_or(0), size) {
+            Ok(mapping) => mapping,
             Err(e) => return operation_error(e.to_string()),
         };
+        // Not `read_slice`, which panics unless the buffer is mapped for reading, while WebGPU allows reading a range mapped for writing. Reading through `ptr()` breaks the same wgpu-core rule: it works on Vulkan, DX12 and Metal, but is undefined behavior on GL.
+        // https://github.com/wasi-gfx/wasi-gfx-runtime/issues/194
         // The range is mapped into host memory, so its length fits in a `usize`.
-        let data = unsafe { slice::from_raw_parts(ptr.as_ptr(), len as usize) };
+        let data = unsafe { slice::from_raw_parts(mapping.ptr().as_ptr(), mapping.len() as usize) };
         Ok(Ok(data.to_vec()))
     }
 
@@ -2755,16 +2365,13 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         if buffer.map_state != webgpu::GpuBufferMapState::Mapped {
             return operation_error("buffer is not mapped".to_string());
         }
-        let (ptr, len) = match self.instance.buffer_get_mapped_range(
-            *buffer.buffer_id,
-            offset.unwrap_or(0),
-            size,
-        ) {
-            Ok(range) => range,
+        let mapping = match buffer.buffer.get_mapped_range(offset.unwrap_or(0), size) {
+            Ok(mapping) => mapping,
             Err(e) => return operation_error(e.to_string()),
         };
         // The range is mapped into host memory, so its length fits in a `usize`.
-        let range = unsafe { slice::from_raw_parts_mut(ptr.as_ptr(), len as usize) };
+        let range =
+            unsafe { slice::from_raw_parts_mut(mapping.ptr().as_ptr(), mapping.len() as usize) };
         // Like `TypedArray.set` on the range: `data` fills its start, and a `RangeError` is thrown if it doesn't fit.
         // https://tc39.es/ecma262/#sec-settypedarrayfromtypedarray
         // From the spec:
@@ -2773,8 +2380,9 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
             return Ok(Err(webgpu::GetMappedRangeError {
                 kind: webgpu::GetMappedRangeErrorKind::RangeError,
                 message: format!(
-                    "data length {} is longer than the mapped range length {len}",
+                    "data length {} is longer than the mapped range length {}",
                     data.len(),
+                    mapping.len(),
                 ),
             }));
         };
@@ -2792,14 +2400,14 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         // > 2. If this.[[mapping]] is null:
         // >  1. Return.
         // So unmapping a buffer that isn't mapped does nothing.
-        let _ = self.instance.buffer_unmap(*buffer.buffer_id);
+        buffer.buffer.unmap();
         buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
         Ok(Ok(()))
     }
 
     fn destroy(&mut self, buffer: Resource<webgpu::GpuBuffer>) -> wasmtime::Result<()> {
         let buffer = self.table.get_mut(&buffer)?;
-        self.instance.buffer_destroy(*buffer.buffer_id);
+        buffer.buffer.destroy();
         // https://www.w3.org/TR/webgpu/#dom-gpubuffer-destroy
         // From the spec:
         // > 1. Call this.unmap().
@@ -2858,9 +2466,9 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
             // >  2. Issue the map failure steps on contentTimeline.
             // >  3. Generate a validation error.
             let mode = if mode == webgpu::GpuMapMode::READ {
-                wgpu_core::device::HostMap::Read
+                wgpu_types::MapMode::Read
             } else if mode == webgpu::GpuMapMode::WRITE {
-                wgpu_core::device::HostMap::Write
+                wgpu_types::MapMode::Write
             } else {
                 // TODO: also generate a validation error.
                 return Ok(Err(operation_error(
@@ -2868,17 +2476,14 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
                 )));
             };
             let (sender, receiver) = oneshot::channel();
-            let op = wgpu_core::resource::BufferMapOperation {
-                host: mode,
-                callback: Some(Box::new(move |result| {
-                    let _ = sender.send(result);
-                })),
-            };
-            // If wgpu-core rejects the map right away, it also passes the error to the callback, so it's handled below with the rest.
-            let pending = ctx
-                .instance
-                .buffer_map_async(*buffer.buffer_id, offset, size, op)
-                .is_ok();
+            let callback: wgpu_core::resource::BufferMapCallback = Box::new(move |result| {
+                let _ = sender.send(result);
+            });
+            // If wgpu-core rejects the map right away, it reports the error to the device and also passes it to the callback, so it's handled below with the rest.
+            let pending = buffer
+                .buffer
+                .map_async(mode, offset, size, Some(callback))
+                .is_some();
             if pending {
                 buffer.map_state = webgpu::GpuBufferMapState::Pending;
                 ctx.request_poll();
@@ -2895,7 +2500,7 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
             let ctx = access.get();
             let buffer = ctx.table.get_mut(&buffer)?;
             Ok(match result {
-                Ok(Ok(())) => {
+                Ok(Ok(_mode)) => {
                     buffer.map_state = webgpu::GpuBufferMapState::Mapped;
                     Ok(())
                 }
@@ -2941,9 +2546,7 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
                     if pending {
                         buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
                     }
-                    let message = e.to_string();
-                    buffer.error_handler.handle_possible_error(Some(e));
-                    Err(operation_error(message))
+                    Err(operation_error(e.to_string()))
                 }
             })
         })
@@ -3016,10 +2619,9 @@ impl<T: Send> webgpu::HostGpuWithStore<T> for crate::HasWasiWebGpuCtx {
 
             let adapter = ctx
                 .instance
-                .request_adapter(&options, wgpu_types::Backends::all(), None);
+                .request_adapter(&options, wgpu_types::Backends::all());
             Ok(match adapter {
                 Ok(adapter) => {
-                    let adapter = Arc::new(Owned::new(ctx.instance, adapter));
                     let adapter = ctx.table.push(adapter).unwrap();
                     Some(adapter)
                 }
@@ -3134,9 +2736,7 @@ impl<'a> webgpu::HostGpuSupportedFeatures for WasiWebGpuCtx<'a> {
         // TODO: disable the ones not present in the wgpu yet.
         Ok(match query.as_str() {
             "core-features-and-limits" => {
-                // TODO: enable once wgpu does
-                // features.contains(wgpu_types::Features::CORE_FEATURES_AND_LIMITS)
-                false
+                features.contains(wgpu_types::Features::CORE_FEATURES_AND_LIMITS)
             }
             "depth-clip-control" => features.contains(wgpu_types::Features::DEPTH_CLIP_CONTROL),
             "depth32float-stencil8" => {
@@ -3187,9 +2787,7 @@ impl<'a> webgpu::HostGpuSupportedFeatures for WasiWebGpuCtx<'a> {
             }
             "primitive-index" => features.contains(wgpu_types::Features::PRIMITIVE_INDEX),
             "texture-component-swizzle" => {
-                // TODO: enable once wgpu does
-                // features.contains(wgpu_types::Features::TEXTURE_COMPONENT_SWIZZLE)
-                false
+                features.contains(wgpu_types::Features::TEXTURE_COMPONENT_SWIZZLE)
             }
             name => {
                 log::warn!("unknown feature name: {}", name);
@@ -3462,50 +3060,34 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
 
     fn max_storage_buffers_in_vertex_stage(
         &mut self,
-        _limits: Resource<webgpu::GpuSupportedLimits>,
+        limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
-        // Not present in wgpu yet so rely on spec default
-        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragebuffersinvertexstage
-        Ok(8)
-        // TODO: take value from wgpu once implemented there
-        // let limits = self.table().get(&limits)?;
-        // Ok(limits.max_storage_buffers_in_vertex_stage)
+        let limits = self.table.get(&limits)?;
+        Ok(limits.max_storage_buffers_in_vertex_stage)
     }
 
     fn max_storage_buffers_in_fragment_stage(
         &mut self,
-        _limits: Resource<webgpu::GpuSupportedLimits>,
+        limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
-        // Not present in wgpu yet so rely on spec default
-        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragebuffersinfragmentstage
-        Ok(8)
-        // TODO: take value from wgpu once implemented there
-        // let limits = self.table().get(&limits)?;
-        // Ok(limits.max_storage_buffers_in_fragment_stage)
+        let limits = self.table.get(&limits)?;
+        Ok(limits.max_storage_buffers_in_fragment_stage)
     }
 
     fn max_storage_textures_in_vertex_stage(
         &mut self,
-        _limits: Resource<webgpu::GpuSupportedLimits>,
+        limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
-        // Not present in wgpu yet so rely on spec default
-        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragetexturesinvertexstage
-        Ok(4)
-        // TODO: take value from wgpu once implemented there
-        // let limits = self.table().get(&limits)?;
-        // Ok(limits.max_storage_textures_in_vertex_stage)
+        let limits = self.table.get(&limits)?;
+        Ok(limits.max_storage_textures_in_vertex_stage)
     }
 
     fn max_storage_textures_in_fragment_stage(
         &mut self,
-        _limits: Resource<webgpu::GpuSupportedLimits>,
+        limits: Resource<webgpu::GpuSupportedLimits>,
     ) -> wasmtime::Result<u32> {
-        // Not present in wgpu yet so rely on spec default
-        // https://www.w3.org/TR/webgpu/#dom-supported-limits-maxstoragetexturesinfragmentstage
-        Ok(4)
-        // TODO: take value from wgpu once implemented there
-        // let limits = self.table().get(&limits)?;
-        // Ok(limits.max_storage_textures_in_fragment_stage)
+        let limits = self.table.get(&limits)?;
+        Ok(limits.max_storage_textures_in_fragment_stage)
     }
 
     fn drop(&mut self, limits: Resource<webgpu::GpuSupportedLimits>) -> wasmtime::Result<()> {
@@ -3517,10 +3099,7 @@ impl<'a> webgpu::HostGpuSupportedLimits for WasiWebGpuCtx<'a> {
 // From the spec:
 // > If pipeline creation fails, the returned Promise rejects with an GPUPipelineError. (A GPUError is not dispatched to the device.)
 // https://www.w3.org/TR/webgpu/#dom-gpudevice-createcomputepipelineasync
-fn create_pipeline_error<E: WebGpuError + fmt::Display>(
-    error: Option<E>,
-) -> Option<webgpu::CreatePipelineError> {
-    let error = error?;
+fn create_pipeline_error<E: WebGpuError + fmt::Display>(error: E) -> webgpu::CreatePipelineError {
     let reason = match error.webgpu_error_type() {
         ErrorType::Validation => webgpu::GpuPipelineErrorReason::Validation,
         ErrorType::Internal => webgpu::GpuPipelineErrorReason::Internal,
@@ -3528,22 +3107,18 @@ fn create_pipeline_error<E: WebGpuError + fmt::Display>(
             // From the spec:
             // > If pipeline is valid or this is lost:
             // >  1. Resolve promise with pipeline.
-            return None;
+            // wgpu-core's `create_*_pipeline_or_error` already does this, returning an invalid pipeline instead of a device-lost error, so this is never reached.
+            webgpu::GpuPipelineErrorReason::Internal
         }
         ErrorType::OutOfMemory => {
             // spec has no out-of-memory reason, so treat as internal
             webgpu::GpuPipelineErrorReason::Internal
         }
     };
-    Some(webgpu::CreatePipelineError {
+    webgpu::CreatePipelineError {
         kind: webgpu::CreatePipelineErrorKind::GpuPipelineError(reason),
         message: error.to_string(),
-    })
-}
-
-// The trap for a call on a pass or bundle encoder after `end` or `finish` has released it.
-fn encoder_ended() -> wasmtime::Error {
-    wasmtime::Error::msg("the encoder has already ended")
+    }
 }
 
 /// Selects the dynamic offsets that `set-bind-group` uses.
@@ -3589,6 +3164,7 @@ fn dynamic_offsets(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{error::ErrorHandler, types::CompilationMessage};
 
     #[test]
     fn dynamic_offsets_in_range() {
@@ -3627,12 +3203,8 @@ mod tests {
         assert!(dynamic_offsets(None, Some(1), None).is_err());
     }
 
-    fn noop_device() -> (
-        Arc<wgpu_core::global::Global>,
-        wgpu_core::id::DeviceId,
-        wgpu_core::id::QueueId,
-    ) {
-        let instance = Arc::new(wgpu_core::global::Global::new(
+    fn noop_device() -> (Arc<wgpu_core::instance::Instance>, Device) {
+        let instance = wgpu_core::instance::Instance::new(
             "test",
             wgpu_types::InstanceDescriptor {
                 backends: wgpu_types::Backends::NOOP,
@@ -3643,39 +3215,32 @@ mod tests {
                 ..wgpu_types::InstanceDescriptor::new_without_display_handle()
             },
             None,
-        ));
+        );
         let adapter = instance
             .request_adapter(
                 &wgpu_types::RequestAdapterOptions::default(),
                 wgpu_types::Backends::NOOP,
-                None,
             )
             .unwrap();
-        let (device, queue) = instance
-            .adapter_request_device(
-                adapter,
-                &wgpu_types::DeviceDescriptor::default(),
-                None,
-                None,
-            )
+        let (device, queue) = adapter
+            .request_device(&wgpu_types::DeviceDescriptor::default())
             .unwrap();
-        (instance, device, queue)
+        (instance, Device::new(device, queue))
     }
 
     #[test]
     fn destroying_a_device_resolves_lost_after_a_poll() {
         use futures::FutureExt;
 
-        let (instance, device, _queue) = noop_device();
-        let (on_lost, lost) = DeviceLost::new();
-        instance.device_set_device_lost_closure(device, on_lost);
+        let (instance, device) = noop_device();
 
-        instance.device_destroy(device);
+        device.device.destroy();
         // wgpu only reports the loss from a poll, which is why `destroy` requests one.
-        assert!(lost.wait().now_or_never().is_none());
+        assert!(device.lost.wait().now_or_never().is_none());
 
         instance.poll_all_devices(false).unwrap();
-        let info = lost
+        let info = device
+            .lost
             .wait()
             .now_or_never()
             .expect("device should be lost after a poll");
@@ -3688,27 +3253,14 @@ mod tests {
 
     #[test]
     fn mapped_range_on_an_unmapped_buffer_is_an_operation_error() {
-        let (instance, device, _queue) = noop_device();
-        let (buffer_id, err) = instance.device_create_buffer(
-            device,
-            &wgpu_types::BufferDescriptor {
-                label: None,
-                size: 16,
-                usage: wgpu_types::BufferUsages::MAP_WRITE,
-                mapped_at_creation: false,
-            },
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
         let buffer = table
-            .push(Buffer {
-                buffer_id: Owned::new(&instance, buffer_id),
-                size: 16,
-                usage: wgpu_types::BufferUsages::MAP_WRITE,
-                map_state: webgpu::GpuBufferMapState::Unmapped,
-                error_handler: Arc::new(ErrorHandler::default()),
-            })
+            .push(new_buffer(
+                &device,
+                wgpu_types::BufferUsages::MAP_WRITE,
+                false,
+            ))
             .unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
@@ -3753,24 +3305,18 @@ mod tests {
     }
 
     #[test]
-    fn using_an_ended_pass_traps() {
-        let (instance, device, _queue) = noop_device();
-        let (encoder, err) = instance.device_create_command_encoder(
-            device,
-            &wgpu_types::CommandEncoderDescriptor::default(),
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
-        let (pass, err) = instance.command_encoder_begin_compute_pass(
-            encoder,
-            &wgpu_core::command::ComputePassDescriptor {
-                label: None,
-                timestamp_writes: None,
-            },
-        );
-        assert!(err.is_none(), "{err:?}");
+    fn using_an_ended_pass_is_a_validation_error() {
+        let (instance, device) = noop_device();
+        let error_handler = &device.error_handler;
+        let encoder = device
+            .device
+            .create_command_encoder(&wgpu_types::CommandEncoderDescriptor::default());
+        let pass = encoder.begin_compute_pass(&wgpu_core::command::ComputePassDescriptor {
+            label: None,
+            timestamp_writes: None,
+        });
         let mut table = wasmtime::component::ResourceTable::new();
-        let pass = table.push(ComputePassEncoder::new(pass)).unwrap();
+        let pass = table.push(pass).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -3778,55 +3324,70 @@ mod tests {
             poll_notifier: &|_: crate::PollDevicesRequest| {},
             options: &options,
         };
-        let borrow = || Resource::<ComputePassEncoder>::new_borrow(pass.rep());
+        let borrow = || Resource::<webgpu::GpuComputePassEncoder>::new_borrow(pass.rep());
 
-        webgpu::HostGpuComputePassEncoder::end(&mut ctx, borrow()).unwrap();
-        let err = webgpu::HostGpuComputePassEncoder::set_bind_group(
-            &mut ctx,
-            borrow(),
-            0,
-            None,
-            None,
-            None,
-            None,
-        )
-        .unwrap_err();
-        assert_eq!(err.to_string(), "the encoder has already ended");
-        let err = webgpu::HostGpuComputePassEncoder::end(&mut ctx, borrow()).unwrap_err();
-        assert_eq!(err.to_string(), "the encoder has already ended");
+        let end = |ctx: &mut WasiWebGpuCtx| webgpu::HostGpuComputePassEncoder::end(ctx, borrow());
+        let set_bind_group = |ctx: &mut WasiWebGpuCtx| {
+            webgpu::HostGpuComputePassEncoder::set_bind_group(
+                ctx,
+                borrow(),
+                0,
+                None,
+                None,
+                None,
+                None,
+            )?
+            .unwrap();
+            Ok(())
+        };
+
+        assert!(validation_error(error_handler, || end(&mut ctx)).is_none());
+        let err = validation_error(error_handler, || set_bind_group(&mut ctx));
+        assert!(err.is_some(), "a call after `end` wasn't rejected");
+        let err = validation_error(error_handler, || end(&mut ctx));
+        assert!(err.is_some(), "the second `end` wasn't rejected");
     }
 
-    fn mapped_buffer(
-        instance: &Arc<wgpu_core::global::Global>,
-        device: wgpu_core::id::DeviceId,
-        size: u64,
+    /// Creates a 16 byte buffer on `device`, failing the test on a validation error.
+    fn new_buffer(
+        device: &Device,
+        usage: wgpu_types::BufferUsages,
+        mapped_at_creation: bool,
     ) -> Buffer {
-        let usage = wgpu_types::BufferUsages::MAP_WRITE | wgpu_types::BufferUsages::COPY_SRC;
-        let (buffer_id, err) = instance.device_create_buffer(
-            device,
-            &wgpu_types::BufferDescriptor {
+        let error_handler = &device.error_handler;
+        let mut buffer = None;
+        let err = validation_error(error_handler, || {
+            buffer = Some(device.device.create_buffer(&wgpu_types::BufferDescriptor {
                 label: None,
-                size,
+                size: 16,
                 usage,
-                mapped_at_creation: true,
-            },
-            None,
-        );
+                mapped_at_creation,
+            }));
+            Ok(())
+        });
         assert!(err.is_none(), "{err:?}");
         Buffer {
-            buffer_id: Owned::new(instance, buffer_id),
-            size,
-            usage,
-            map_state: webgpu::GpuBufferMapState::Mapped,
-            error_handler: Arc::new(ErrorHandler::default()),
+            buffer: buffer.unwrap(),
+            map_state: match mapped_at_creation {
+                true => webgpu::GpuBufferMapState::Mapped,
+                false => webgpu::GpuBufferMapState::Unmapped,
+            },
         }
+    }
+
+    fn mapped_buffer(device: &Device) -> Buffer {
+        new_buffer(
+            device,
+            wgpu_types::BufferUsages::MAP_WRITE | wgpu_types::BufferUsages::COPY_SRC,
+            true,
+        )
     }
 
     #[test]
     fn unmap_never_fails() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
-        let buffer = table.push(mapped_buffer(&instance, device, 16)).unwrap();
+        let buffer = table.push(mapped_buffer(&device)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -3845,12 +3406,9 @@ mod tests {
             .unwrap();
 
         // Mapped, then the device is destroyed.
-        let buffer = ctx
-            .table
-            .push(mapped_buffer(&instance, device, 16))
-            .unwrap();
+        let buffer = ctx.table.push(mapped_buffer(&device)).unwrap();
         let borrow = || Resource::<Buffer>::new_borrow(buffer.rep());
-        instance.device_destroy(device);
+        device.device.destroy();
         webgpu::HostGpuBuffer::unmap(&mut ctx, borrow())
             .unwrap()
             .unwrap();
@@ -3862,9 +3420,9 @@ mod tests {
 
     #[test]
     fn destroy_unmaps() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
-        let buffer = table.push(mapped_buffer(&instance, device, 16)).unwrap();
+        let buffer = table.push(mapped_buffer(&device)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -3882,7 +3440,7 @@ mod tests {
     }
 
     // Polls the devices whenever the instance asks, or never if it's `None`.
-    struct TestPoller(Option<Arc<wgpu_core::global::Global>>);
+    struct TestPoller(Option<Arc<wgpu_core::instance::Instance>>);
 
     impl crate::PollNotifier for TestPoller {
         fn notify(&self, _request: crate::PollDevicesRequest) {
@@ -3893,7 +3451,7 @@ mod tests {
     }
 
     struct MapAsyncState {
-        instance: Arc<wgpu_core::global::Global>,
+        instance: Arc<wgpu_core::instance::Instance>,
         poller: TestPoller,
         table: wasmtime::component::ResourceTable,
         options: crate::WasiWebGpuOptions,
@@ -3911,7 +3469,7 @@ mod tests {
     }
 
     fn map_async_store(
-        instance: &Arc<wgpu_core::global::Global>,
+        instance: &Arc<wgpu_core::instance::Instance>,
         poll: bool,
     ) -> wasmtime::Store<MapAsyncState> {
         let mut config = wasmtime::Config::new();
@@ -3930,37 +3488,14 @@ mod tests {
 
     fn push_buffer(
         store: &mut wasmtime::Store<MapAsyncState>,
-        device: wgpu_core::id::DeviceId,
-        error_handler: &Arc<ErrorHandler>,
+        device: &Device,
         usage: wgpu_types::BufferUsages,
         mapped_at_creation: bool,
     ) -> u32 {
-        let instance = Arc::clone(&store.data().instance);
-        let (buffer_id, err) = instance.device_create_buffer(
-            device,
-            &wgpu_types::BufferDescriptor {
-                label: None,
-                size: 16,
-                usage,
-                mapped_at_creation,
-            },
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
-        let map_state = match mapped_at_creation {
-            true => webgpu::GpuBufferMapState::Mapped,
-            false => webgpu::GpuBufferMapState::Unmapped,
-        };
         store
             .data_mut()
             .table
-            .push(Buffer {
-                buffer_id: Owned::new(&instance, buffer_id),
-                size: 16,
-                usage,
-                map_state,
-                error_handler: Arc::clone(error_handler),
-            })
+            .push(new_buffer(device, usage, mapped_at_creation))
             .unwrap()
             .rep()
     }
@@ -4008,20 +3543,18 @@ mod tests {
 
     #[test]
     fn map_async_rejects_instead_of_panicking() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         let mut store = map_async_store(&instance, true);
-        let error_handler = Arc::new(ErrorHandler::default());
+        let error_handler = &device.error_handler;
         let read = push_buffer(
             &mut store,
-            device,
-            &error_handler,
+            &device,
             wgpu_types::BufferUsages::MAP_READ,
             false,
         );
         let mapped = push_buffer(
             &mut store,
-            device,
-            &error_handler,
+            &device,
             wgpu_types::BufferUsages::MAP_WRITE,
             true,
         );
@@ -4073,14 +3606,13 @@ mod tests {
 
     #[test]
     fn map_async_aborts_on_unmap_destroy_and_device_loss() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         // Never polls, so the map stays pending until it's unmapped.
         let mut store = map_async_store(&instance, false);
-        let error_handler = Arc::new(ErrorHandler::default());
+        let error_handler = &device.error_handler;
         let buffer = push_buffer(
             &mut store,
-            device,
-            &error_handler,
+            &device,
             wgpu_types::BufferUsages::MAP_READ,
             false,
         );
@@ -4113,8 +3645,7 @@ mod tests {
         // Destroying the buffer also aborts a pending map.
         let destroyed = push_buffer(
             &mut store,
-            device,
-            &error_handler,
+            &device,
             wgpu_types::BufferUsages::MAP_READ,
             false,
         );
@@ -4140,7 +3671,7 @@ mod tests {
             webgpu::GpuBufferMapState::Unmapped
         );
 
-        instance.device_destroy(device);
+        device.device.destroy();
         let result = futures::executor::block_on(store.run_concurrent(async |accessor| {
             map_async(accessor, buffer, webgpu::GpuMapMode::READ).await
         }))
@@ -4164,9 +3695,9 @@ mod tests {
 
     #[test]
     fn mapped_range_set_fills_the_start_of_the_range() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
-        let buffer = table.push(mapped_buffer(&instance, device, 16)).unwrap();
+        let buffer = table.push(mapped_buffer(&device)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4211,9 +3742,9 @@ mod tests {
 
     #[test]
     fn invalid_mapped_range_is_an_operation_error() {
-        let (instance, device, _queue) = noop_device();
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
-        let buffer = table.push(mapped_buffer(&instance, device, 16)).unwrap();
+        let buffer = table.push(mapped_buffer(&device)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4263,28 +3794,15 @@ mod tests {
 
     #[test]
     fn submitting_a_command_buffer_twice_is_a_validation_error() {
-        let (instance, device, queue) = noop_device();
-        let (encoder, err) = instance.device_create_command_encoder(
-            device,
-            &wgpu_types::CommandEncoderDescriptor::default(),
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
-        let (command_buffer, err) = instance.command_encoder_finish(
-            encoder,
-            &wgpu_types::CommandBufferDescriptor::default(),
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
+        let (instance, device) = noop_device();
+        let error_handler = &device.error_handler;
+        let encoder = device
+            .device
+            .create_command_encoder(&wgpu_types::CommandEncoderDescriptor::default());
+        let command_buffer = encoder.finish(&wgpu_types::CommandBufferDescriptor::default());
         let mut table = wasmtime::component::ResourceTable::new();
-        let command_buffer = table.push(Owned::new(&instance, command_buffer)).unwrap();
-        let error_handler = Arc::new(ErrorHandler::default());
-        let queue = table
-            .push(Queue {
-                queue: Arc::new(Owned::new(&instance, queue)),
-                error_handler: Arc::clone(&error_handler),
-            })
-            .unwrap();
+        let command_buffer = table.push(command_buffer).unwrap();
+        let queue = table.push(Arc::clone(&device.queue)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4300,42 +3818,24 @@ mod tests {
             )
         };
 
-        assert!(validation_error(&error_handler, || submit(&mut ctx)).is_none());
-        let err = validation_error(&error_handler, || submit(&mut ctx));
+        assert!(validation_error(error_handler, || submit(&mut ctx)).is_none());
+        let err = validation_error(error_handler, || submit(&mut ctx));
         assert!(err.is_some(), "the second submit wasn't rejected");
     }
 
     #[test]
     fn write_buffer_to_an_unaligned_offset_is_a_validation_error() {
-        let (instance, device, queue) = noop_device();
-        let (buffer_id, err) = instance.device_create_buffer(
-            device,
-            &wgpu_types::BufferDescriptor {
-                label: None,
-                size: 16,
-                usage: wgpu_types::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            },
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
         let buffer = table
-            .push(Buffer {
-                buffer_id: Owned::new(&instance, buffer_id),
-                size: 16,
-                usage: wgpu_types::BufferUsages::COPY_DST,
-                map_state: webgpu::GpuBufferMapState::Unmapped,
-                error_handler: Arc::new(ErrorHandler::default()),
-            })
+            .push(new_buffer(
+                &device,
+                wgpu_types::BufferUsages::COPY_DST,
+                false,
+            ))
             .unwrap();
-        let error_handler = Arc::new(ErrorHandler::default());
-        let queue_entry = table
-            .push(Queue {
-                queue: Arc::new(Owned::new(&instance, queue)),
-                error_handler: Arc::clone(&error_handler),
-            })
-            .unwrap();
+        let error_handler = &device.error_handler;
+        let queue_entry = table.push(Arc::clone(&device.queue)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4356,41 +3856,23 @@ mod tests {
             .map(|result| result.unwrap())
         };
 
-        assert!(validation_error(&error_handler, || write(4)).is_none());
-        assert!(validation_error(&error_handler, || write(2)).is_some());
-        assert!(validation_error(&error_handler, || write(16)).is_some());
+        assert!(validation_error(error_handler, || write(4)).is_none());
+        assert!(validation_error(error_handler, || write(2)).is_some());
+        assert!(validation_error(error_handler, || write(16)).is_some());
     }
 
     #[test]
     fn write_buffer_data_range_is_checked() {
-        let (instance, device, queue) = noop_device();
-        let (buffer_id, err) = instance.device_create_buffer(
-            device,
-            &wgpu_types::BufferDescriptor {
-                label: None,
-                size: 16,
-                usage: wgpu_types::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            },
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
+        let (instance, device) = noop_device();
         let mut table = wasmtime::component::ResourceTable::new();
         let buffer = table
-            .push(Buffer {
-                buffer_id: Owned::new(&instance, buffer_id),
-                size: 16,
-                usage: wgpu_types::BufferUsages::COPY_DST,
-                map_state: webgpu::GpuBufferMapState::Unmapped,
-                error_handler: Arc::new(ErrorHandler::default()),
-            })
+            .push(new_buffer(
+                &device,
+                wgpu_types::BufferUsages::COPY_DST,
+                false,
+            ))
             .unwrap();
-        let queue = table
-            .push(Queue {
-                queue: Arc::new(Owned::new(&instance, queue)),
-                error_handler: Arc::new(ErrorHandler::default()),
-            })
-            .unwrap();
+        let queue = table.push(Arc::clone(&device.queue)).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4450,15 +3932,9 @@ mod tests {
     }
 
     #[test]
-    fn bind_group_from_a_texture_releases_its_implicit_view() {
-        let (instance, device, queue) = noop_device();
-        let adapter = instance
-            .request_adapter(
-                &wgpu_types::RequestAdapterOptions::default(),
-                wgpu_types::Backends::NOOP,
-                None,
-            )
-            .unwrap();
+    fn bind_group_from_a_texture() {
+        let (instance, device) = noop_device();
+        let error_handler = Arc::clone(&device.error_handler);
         let texture_descriptor = wgpu_types::TextureDescriptor {
             label: None,
             size: wgpu_types::Extent3d {
@@ -4472,46 +3948,34 @@ mod tests {
             format: wgpu_types::TextureFormat::Rgba8Unorm,
             usage: wgpu_types::TextureUsages::TEXTURE_BINDING,
             view_formats: vec![],
+            texture_binding_view_dimension: None,
         };
-        let (texture_id, err) = instance.device_create_texture(device, &texture_descriptor, None);
+        let mut texture = None;
+        let mut layout = None;
+        let err = validation_error(&error_handler, || {
+            texture = Some(device.device.create_texture(&texture_descriptor));
+            layout = Some(device.device.create_bind_group_layout(
+                &wgpu_core::binding_model::BindGroupLayoutDescriptor {
+                    label: None,
+                    entries: std::borrow::Cow::Owned(vec![wgpu_types::BindGroupLayoutEntry {
+                        binding: 0,
+                        visibility: wgpu_types::ShaderStages::FRAGMENT,
+                        ty: wgpu_types::BindingType::Texture {
+                            sample_type: wgpu_types::TextureSampleType::Float { filterable: true },
+                            view_dimension: wgpu_types::TextureViewDimension::D2,
+                            multisampled: false,
+                        },
+                        count: None,
+                    }]),
+                },
+            ));
+            Ok(())
+        });
         assert!(err.is_none(), "{err:?}");
-        let (layout_id, err) = instance.device_create_bind_group_layout(
-            device,
-            &wgpu_core::binding_model::BindGroupLayoutDescriptor {
-                label: None,
-                entries: std::borrow::Cow::Owned(vec![wgpu_types::BindGroupLayoutEntry {
-                    binding: 0,
-                    visibility: wgpu_types::ShaderStages::FRAGMENT,
-                    ty: wgpu_types::BindingType::Texture {
-                        sample_type: wgpu_types::TextureSampleType::Float { filterable: true },
-                        view_dimension: wgpu_types::TextureViewDimension::D2,
-                        multisampled: false,
-                    },
-                    count: None,
-                }]),
-            },
-            None,
-        );
-        assert!(err.is_none(), "{err:?}");
-        let error_handler = Arc::new(ErrorHandler::default());
         let mut table = wasmtime::component::ResourceTable::new();
-        let device = table
-            .push(Device {
-                device: Arc::new(Owned::new(&instance, device)),
-                queue: Arc::new(Owned::new(&instance, queue)),
-                adapter: Arc::new(Owned::new(&instance, adapter)),
-                error_handler: Arc::clone(&error_handler),
-                lost: DeviceLost::new().1,
-            })
-            .unwrap();
-        let texture = table
-            .push(Texture::new(
-                Owned::new(&instance, texture_id),
-                &texture_descriptor,
-                Arc::clone(&error_handler),
-            ))
-            .unwrap();
-        let layout = table.push(Owned::new(&instance, layout_id)).unwrap();
+        let device = table.push(device).unwrap();
+        let texture = table.push(texture.unwrap()).unwrap();
+        let layout = table.push(layout.unwrap()).unwrap();
         let options = Default::default();
         let mut ctx = WasiWebGpuCtx {
             instance: &instance,
@@ -4539,40 +4003,36 @@ mod tests {
             Ok(())
         });
         assert!(err.is_none(), "{err:?}");
-        let bind_group = bind_group.unwrap();
-
-        // The bind group keeps the view alive, but the hub no longer holds it.
-        assert!(ctx.table.get(&bind_group).is_ok());
-        let hub = instance.generate_report().hub;
-        assert_eq!(
-            hub.texture_views.num_allocated, 0,
-            "texture view left in the hub"
-        );
-        assert_eq!(hub.bind_groups.num_allocated, 1);
+        assert!(ctx.table.get(&bind_group.unwrap()).is_ok());
     }
 
     #[test]
     fn compilation_message_positions_are_utf8_bytes() {
-        let (instance, device, _queue) = noop_device();
+        let (_instance, device) = noop_device();
         let source = "// header\n/* \u{e9}\u{1F600} */ fn f() -> u32 { return 1u + 1i; }";
-        let (_shader, err) = instance.device_create_shader_module(
-            device,
-            &wgpu_core::pipeline::ShaderModuleDescriptor {
-                label: None,
-                runtime_checks: wgpu_types::ShaderRuntimeChecks::default(),
-            },
-            wgpu_core::pipeline::ShaderModuleSource::Wgsl(Cow::Borrowed(source)),
-            None,
-        );
-        let message = CompilationMessage::from_error(&err.expect("shader should fail to compile"));
-        let start = message.offset as usize;
-        let end = start + message.length as usize;
-        assert_eq!(
-            &source[start..end],
-            "fn f() -> u32 { return 1u + 1i; }",
-            "{message:?}"
-        );
-        assert_eq!(message.line_num, 2);
-        assert_eq!(message.line_pos as usize, start - "// header\n".len() + 1);
+        let err = validation_error(&device.error_handler, || {
+            let shader = device.device.create_shader_module(
+                &wgpu_core::pipeline::ShaderModuleDescriptor {
+                    label: None,
+                    runtime_checks: wgpu_types::ShaderRuntimeChecks::default(),
+                },
+                wgpu_core::pipeline::ShaderModuleSource::Wgsl(Cow::Borrowed(source)),
+            );
+            let [message] = &shader.compilation_info().messages[..] else {
+                panic!("{:?}", shader.compilation_info().messages);
+            };
+            let message = CompilationMessage::from(message);
+            let start = message.offset as usize;
+            let end = start + message.length as usize;
+            assert_eq!(
+                &source[start..end],
+                "fn f() -> u32 { return 1u + 1i; }",
+                "{message:?}"
+            );
+            assert_eq!(message.line_num, 2);
+            assert_eq!(message.line_pos as usize, start - "// header\n".len() + 1);
+            Ok(())
+        });
+        assert!(err.is_some(), "shader should fail to compile");
     }
 }

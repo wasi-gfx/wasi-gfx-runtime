@@ -24,7 +24,7 @@ use crate::{ErrorInfo, SpecResult, SpecResultStatus};
 pub(crate) struct WorkloadState {
     table: ResourceTable,
     wasi_ctx: WasiCtx,
-    instance: Arc<wgpu_core::global::Global>,
+    instance: Arc<wgpu_core::instance::Instance>,
     poll_notifier: MpscPollNotifier,
     webgpu_options: WasiWebGpuOptions,
 }
@@ -67,8 +67,8 @@ impl WasiWebGpuCtxView for WorkloadState {
     }
 }
 
-fn new_wgpu_instance() -> Arc<wgpu_core::global::Global> {
-    Arc::new(wgpu_core::global::Global::new(
+fn new_wgpu_instance() -> Arc<wgpu_core::instance::Instance> {
+    wgpu_core::instance::Instance::new(
         "webgpu",
         wgpu_types::InstanceDescriptor {
             backends: wgpu_types::Backends::all(),
@@ -81,7 +81,7 @@ fn new_wgpu_instance() -> Arc<wgpu_core::global::Global> {
             display: None,
         },
         None,
-    ))
+    )
 }
 
 pub(crate) const SPEC_TIMEOUT: Duration = Duration::from_mins(5);
