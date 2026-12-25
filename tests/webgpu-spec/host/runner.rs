@@ -72,7 +72,8 @@ fn new_wgpu_instance() -> Arc<wgpu_core::instance::Instance> {
         "webgpu",
         wgpu_types::InstanceDescriptor {
             backends: wgpu_types::Backends::all(),
-            flags: wgpu_types::InstanceFlags::from_build_config(),
+            flags: wgpu_types::InstanceFlags::from_build_config()
+                | wgpu_types::InstanceFlags::STRICT_WEBGPU_COMPLIANCE,
             backend_options: wgpu_types::BackendOptions::default(),
             memory_budget_thresholds: wgpu_types::MemoryBudgetThresholds {
                 for_resource_creation: Some(90),

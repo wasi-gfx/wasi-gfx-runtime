@@ -111,6 +111,7 @@ pub trait WasiWebGpuCtxView: Send {
 }
 
 pub struct WasiWebGpuCtx<'a> {
+    /// A wgpu-core Instance created with [`wgpu_types::InstanceFlags::STRICT_WEBGPU_COMPLIANCE`]
     pub instance: &'a Arc<wgpu_core::instance::Instance>,
     /// Notified each time the instance needs polling.
     pub poll_notifier: &'a dyn PollNotifier,
