@@ -1,7 +1,11 @@
 // Wrappers around `wgpu_*` types
 // Every type here should have an explanation as to why we can't use the type directly.
 
-use std::{collections::HashMap, fmt::Debug, sync::Arc};
+use std::{
+    collections::HashMap,
+    fmt::Debug,
+    sync::{Arc, Mutex},
+};
 
 use crate::{error::ErrorHandler, wasi::webgpu::webgpu};
 
@@ -18,8 +22,6 @@ impl WgslLanguageFeatures {
         )
     }
 }
-
-pub type ShaderModule = Arc<wgpu_core::pipeline::ShaderModule>;
 
 pub struct CompilationInfo {
     pub(crate) messages: Arc<[CompilationMessage]>,
@@ -57,25 +59,81 @@ pub type RecordOptionGpuSize64 = HashMap<String, Option<webgpu::GpuSize64>>;
 // wgpu-core keeps a buffer's map state private, so it's tracked here.
 pub struct Buffer {
     pub(crate) buffer: Arc<wgpu_core::resource::Buffer>,
+    pub(crate) label: String,
     pub(crate) map_state: webgpu::GpuBufferMapState,
 }
 
 // TODO: this should be unit-structs instead of `type` so that the internals are private to the crate
 pub type Adapter = Arc<wgpu_core::instance::Adapter>;
 
-// Resources that are only a wgpu-core object. Dropping the table entry releases it.
-pub type BindGroup = Arc<wgpu_core::binding_model::BindGroup>;
-pub type BindGroupLayout = Arc<wgpu_core::binding_model::BindGroupLayout>;
-pub type CommandBuffer = Arc<wgpu_core::command::CommandBuffer>;
-pub type PipelineLayout = Arc<wgpu_core::binding_model::PipelineLayout>;
-pub type RenderBundle = Arc<wgpu_core::command::RenderBundle>;
-pub type Sampler = Arc<wgpu_core::resource::Sampler>;
-pub type Texture = Arc<wgpu_core::resource::Texture>;
-pub type TextureView = Arc<wgpu_core::resource::TextureView>;
+// wgpu-core can't change a label after creation, so every resource with a label keeps its own copy.
+pub struct BindGroup {
+    pub bind_group: Arc<wgpu_core::binding_model::BindGroup>,
+    pub label: String,
+}
+pub struct BindGroupLayout {
+    pub bind_group_layout: Arc<wgpu_core::binding_model::BindGroupLayout>,
+    pub label: String,
+}
+pub struct CommandBuffer {
+    pub command_buffer: Arc<wgpu_core::command::CommandBuffer>,
+    pub label: String,
+}
+pub struct PipelineLayout {
+    pub pipeline_layout: Arc<wgpu_core::binding_model::PipelineLayout>,
+    pub label: String,
+}
+pub struct RenderBundle {
+    pub render_bundle: Arc<wgpu_core::command::RenderBundle>,
+    pub label: String,
+}
+pub struct Sampler {
+    pub sampler: Arc<wgpu_core::resource::Sampler>,
+    pub label: String,
+}
+pub struct ShaderModule {
+    pub shader_module: Arc<wgpu_core::pipeline::ShaderModule>,
+    pub label: String,
+}
+pub struct Texture {
+    pub texture: Arc<wgpu_core::resource::Texture>,
+    pub label: String,
+}
+pub struct TextureView {
+    pub texture_view: Arc<wgpu_core::resource::TextureView>,
+    pub label: String,
+}
+pub struct CommandEncoder {
+    pub command_encoder: Arc<wgpu_core::command::CommandEncoder>,
+    pub label: String,
+}
+pub struct RenderPipeline {
+    pub render_pipeline: Arc<wgpu_core::pipeline::RenderPipeline>,
+    pub label: String,
+}
+pub struct ComputePipeline {
+    pub compute_pipeline: Arc<wgpu_core::pipeline::ComputePipeline>,
+    pub label: String,
+}
+pub struct RenderPassEncoder {
+    pub render_pass: wgpu_core::command::RenderPass,
+    pub label: String,
+}
+pub struct ComputePassEncoder {
+    pub compute_pass: wgpu_core::command::ComputePass,
+    pub label: String,
+}
+pub struct RenderBundleEncoder {
+    pub render_bundle_encoder: wgpu_core::command::RenderBundleEncoder,
+    pub label: String,
+}
 
 #[derive(Clone)]
 pub struct Device {
     pub(crate) device: Arc<wgpu_core::device::Device>,
+    pub(crate) label: String,
+    /// `device.queue` is `[SameObject]` in the WebGPU spec, so every `queue()` handle shares this label. It starts as the descriptor's `defaultQueue.label`.
+    pub(crate) queue_label: Arc<Mutex<String>>,
     // wgpu-core's device only keeps a `Weak` to its queue, so this keeps the queue alive for as long as the device.
     // https://docs.rs/wgpu-core/31.0.1/src/wgpu_core/device/resource.rs.html#237
     pub(crate) queue: Arc<wgpu_core::device::queue::Queue>,
@@ -88,6 +146,8 @@ impl Device {
     pub(crate) fn new(
         device: Arc<wgpu_core::device::Device>,
         queue: Arc<wgpu_core::device::queue::Queue>,
+        label: String,
+        queue_label: String,
     ) -> Self {
         let error_handler = ErrorHandler::attach(&device);
         let (on_lost, lost) = DeviceLost::new();
@@ -95,6 +155,8 @@ impl Device {
         device.set_device_lost_closure(on_lost);
         Self {
             device,
+            label,
+            queue_label: Arc::new(Mutex::new(queue_label)),
             queue,
             error_handler,
             lost,
@@ -107,19 +169,17 @@ impl Device {
 }
 
 // references to queue are also saved in device.
-pub type Queue = Arc<wgpu_core::device::queue::Queue>;
-
-pub type CommandEncoder = Arc<wgpu_core::command::CommandEncoder>;
+pub struct Queue {
+    pub queue: Arc<wgpu_core::device::queue::Queue>,
+    pub label: Arc<Mutex<String>>,
+}
 
 pub struct QuerySet {
     pub(crate) query_set: Arc<wgpu_core::resource::QuerySet>,
+    pub(crate) label: String,
     pub(crate) type_: webgpu::GpuQueryType,
     pub(crate) count: u32,
 }
-
-pub type RenderPipeline = Arc<wgpu_core::pipeline::RenderPipeline>;
-
-pub type ComputePipeline = Arc<wgpu_core::pipeline::ComputePipeline>;
 
 /// Why a device was lost.
 #[derive(Clone, Debug)]

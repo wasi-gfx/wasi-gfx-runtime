@@ -166,7 +166,16 @@ impl<'a, S: MainThreadSpawner> surface_webgpu::HostContext for SurfaceWebgpuCtx<
             .texture
             .unwrap();
 
-        Ok(self.table.push(texture)?)
+        // https://www.w3.org/TR/webgpu/#dom-gpucanvascontext-getcurrenttexture
+        // From the spec:
+        // > Set this.[[currentTexture]] to the result of calling device.createTexture() with this.[[textureDescriptor]]
+        // https://www.w3.org/TR/webgpu/#abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
+        // > is a GPUTextureDescriptor with the following members: size [...] format [...] usage [...] viewFormats [...] and other members set to their defaults.
+        // So the label is the descriptor default: "".
+        Ok(self.table.push(wasi_webgpu_wasmtime::Texture {
+            label: String::new(),
+            texture,
+        })?)
     }
 
     fn present(&mut self, context: Resource<surface_webgpu::Context>) -> wasmtime::Result<()> {
