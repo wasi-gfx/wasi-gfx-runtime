@@ -2,20 +2,41 @@ use std::sync::Arc;
 
 use wasmtime::{bail, component::ResourceTable};
 
-use crate::wasi::webgpu::webgpu;
+use crate::{types, wasi::webgpu::webgpu};
 
 pub trait ToCore<T> {
     fn to_core(self, table: &ResourceTable) -> T;
 }
 
-impl<T> ToCore<Arc<T>> for wasmtime::component::Resource<Arc<T>>
-where
-    T: Send + Sync + 'static,
-{
-    fn to_core(self, table: &ResourceTable) -> Arc<T> {
-        Arc::clone(table.get(&self).unwrap())
-    }
+macro_rules! impl_to_core_for_resource {
+    ($($ty:ident { $field:ident: $core:ty }),* $(,)?) => {
+        $(
+            impl ToCore<Arc<$core>> for wasmtime::component::Resource<types::$ty> {
+                fn to_core(self, table: &ResourceTable) -> Arc<$core> {
+                    Arc::clone(&table.get(&self).unwrap().$field)
+                }
+            }
+        )*
+    };
 }
+
+impl_to_core_for_resource!(
+    BindGroupLayout {
+        bind_group_layout: wgpu_core::binding_model::BindGroupLayout
+    },
+    PipelineLayout {
+        pipeline_layout: wgpu_core::binding_model::PipelineLayout
+    },
+    Sampler {
+        sampler: wgpu_core::resource::Sampler
+    },
+    ShaderModule {
+        shader_module: wgpu_core::pipeline::ShaderModule
+    },
+    TextureView {
+        texture_view: wgpu_core::resource::TextureView
+    },
+);
 
 impl ToCore<wgpu_types::Extent3d> for webgpu::GpuExtent3D {
     fn to_core(self, _table: &ResourceTable) -> wgpu_types::Extent3d {
@@ -1021,7 +1042,7 @@ impl ToCore<wgpu_types::TexelCopyTextureInfo<Arc<wgpu_core::resource::Texture>>>
         let texture = table.get(&self.texture).unwrap();
         // https://www.w3.org/TR/webgpu/#gputexelcopytextureinfo
         wgpu_types::TexelCopyTextureInfo {
-            texture: Arc::clone(texture),
+            texture: Arc::clone(&texture.texture),
             mip_level: self.mip_level.unwrap_or(0),
             origin: self.origin.map(|o| o.to_core(table)).unwrap_or_default(),
             aspect: self
