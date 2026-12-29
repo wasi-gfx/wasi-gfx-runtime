@@ -361,7 +361,7 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
 
         let bind_group_layout = device
             .device
-            .create_bind_group_layout(&descriptor.to_core(self.table)?);
+            .create_bind_group_layout(&descriptor.to_core(self.table));
 
         Ok(self.table.push(BindGroupLayout {
             label,
@@ -4568,5 +4568,56 @@ mod tests {
             Ok(())
         });
         assert!(err.is_some(), "shader should fail to compile");
+    }
+
+    #[test]
+    fn bind_group_layout_entry_needs_exactly_one_binding_type() {
+        let (instance, device) = noop_device();
+        let error_handler = Arc::clone(&device.error_handler);
+        let mut table = wasmtime::component::ResourceTable::new();
+        let device = table.push(device).unwrap();
+        let options = Default::default();
+        let mut ctx = WasiWebGpuCtx {
+            instance: &instance,
+            table: &mut table,
+            poll_notifier: &|_: crate::PollDevicesRequest| {},
+            options: &options,
+        };
+        fn buffer() -> webgpu::GpuBufferBindingLayout {
+            webgpu::GpuBufferBindingLayout {
+                type_: None,
+                has_dynamic_offset: None,
+                min_binding_size: None,
+            }
+        }
+        fn sampler() -> webgpu::GpuSamplerBindingLayout {
+            webgpu::GpuSamplerBindingLayout { type_: None }
+        }
+        for (buffer, sampler, invalid) in [
+            (None, None, true),
+            (Some(buffer()), None, false),
+            (Some(buffer()), Some(sampler()), true),
+        ] {
+            let entry = webgpu::GpuBindGroupLayoutEntry {
+                binding: 0,
+                visibility: webgpu::GpuShaderStage::COMPUTE,
+                buffer,
+                sampler,
+                texture: None,
+                storage_texture: None,
+            };
+            let err = validation_error(&error_handler, || {
+                webgpu::HostGpuDevice::create_bind_group_layout(
+                    &mut ctx,
+                    Resource::new_borrow(device.rep()),
+                    webgpu::GpuBindGroupLayoutDescriptor {
+                        entries: vec![entry],
+                        label: None,
+                    },
+                )?;
+                Ok(())
+            });
+            assert_eq!(err.is_some(), invalid, "{err:?}");
+        }
     }
 }
