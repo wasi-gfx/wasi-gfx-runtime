@@ -981,9 +981,11 @@ impl<T: Send> webgpu::HostGpuAdapterWithStore<T> for crate::HasWasiWebGpuCtx {
                                 message,
                             })
                         }
-                        wgpu_core::instance::RequestDeviceError::LimitsExceeded(_) => {
+                        wgpu_core::instance::RequestDeviceError::AdapterConsumed
+                        | wgpu_core::instance::RequestDeviceError::LimitsExceeded(_) => {
                             // From the spec:
                             // > 2. All of the requirements in the following steps must be met.
+                            // >  1. adapter.[[state]] must not be "consumed".
                             // >  2. For each [key, value] in descriptor.requiredLimits for which value is not undefined:
                             // >   1. key must be the name of a member of supported limits.
                             // >   2. value must be no better than adapter.[[limits]][key].
