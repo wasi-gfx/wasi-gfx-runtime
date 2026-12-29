@@ -1699,14 +1699,6 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
 }
 
 impl<'a> webgpu::HostGpuUncapturedErrorEvent for WasiWebGpuCtx<'a> {
-    // fn new(
-    //     &mut self,
-    //     _type_: String,
-    //     _gpu_uncaptured_error_event_init_dict: webgpu::GpuUncapturedErrorEventInit,
-    // ) -> Resource<webgpu::GpuUncapturedErrorEvent> {
-    //     bail!("TODO:")
-    // }
-
     fn error(
         &mut self,
         _self_: Resource<webgpu::GpuUncapturedErrorEvent>,
@@ -1718,48 +1710,6 @@ impl<'a> webgpu::HostGpuUncapturedErrorEvent for WasiWebGpuCtx<'a> {
         bail!("TODO: gpu-uncaptured-error-event.drop")
     }
 }
-// impl<'a> webgpu::HostGpuInternalError for WasiWebGpu<'a> {
-//     fn new(&mut self, _message: String) -> Resource<webgpu::GpuInternalError> {
-//         bail!("TODO:")
-//     }
-
-//     fn message(&mut self, _self_: Resource<webgpu::GpuInternalError>) -> String {
-//         bail!("TODO:")
-//     }
-
-//     fn drop(&mut self, error: Resource<webgpu::GpuInternalError>) -> wasmtime::Result<()> {
-//         self.table.delete(error)?;
-//         Ok(())
-//     }
-// }
-// impl<'a> webgpu::HostGpuOutOfMemoryError for WasiWebGpu<'a> {
-//     fn new(&mut self, _message: String) -> Resource<webgpu::GpuOutOfMemoryError> {
-//         bail!("TODO:")
-//     }
-
-//     fn message(&mut self, _self_: Resource<webgpu::GpuOutOfMemoryError>) -> String {
-//         bail!("TODO:")
-//     }
-
-//     fn drop(&mut self, error: Resource<webgpu::GpuOutOfMemoryError>) -> wasmtime::Result<()> {
-//         self.table.delete(error)?;
-//         Ok(())
-//     }
-// }
-// impl<'a> webgpu::HostGpuValidationError for WasiWebGpu<'a> {
-//     fn new(&mut self, _message: String) -> Resource<webgpu::GpuValidationError> {
-//         bail!("TODO:")
-//     }
-
-//     fn message(&mut self, _self_: Resource<webgpu::GpuValidationError>) -> String {
-//         bail!("TODO:")
-//     }
-
-//     fn drop(&mut self, error: Resource<webgpu::GpuValidationError>) -> wasmtime::Result<()> {
-//         self.table.delete(error)?;
-//         Ok(())
-//     }
-// }
 impl<'a> webgpu::HostGpuError for WasiWebGpuCtx<'a> {
     fn message(&mut self, error: Resource<webgpu::GpuError>) -> wasmtime::Result<String> {
         let error = self.table.get(&error)?;
