@@ -1174,7 +1174,6 @@ impl<'a> ToCore<wgpu_types::QuerySetDescriptor<wgpu_core::Label<'a>>>
             ty: match self.type_ {
                 webgpu::GpuQueryType::Occlusion => wgpu_types::QueryType::Occlusion,
                 webgpu::GpuQueryType::Timestamp => wgpu_types::QueryType::Timestamp,
-                // TODO: Why is PipelineStatistics missing?
             },
             count: self.count,
         }
