@@ -7,15 +7,21 @@
       "skipped": 0
     },
     "api_operation_adapter_requestAdapter": {
-      "passed": 13,
+      "passed": 18,
       "warned": 0,
-      "failed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_buffers_createBindGroup": {
+      "passed": 1,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_buffers_map": {
-      "passed": 55,
+      "passed": 79,
       "warned": 0,
-      "failed": 92,
+      "failed": 68,
       "skipped": 0
     },
     "api_operation_buffers_map_ArrayBuffer": {
@@ -33,7 +39,7 @@
     "api_operation_buffers_map_oom": {
       "passed": 0,
       "warned": 0,
-      "failed": 3,
+      "failed": 2,
       "skipped": 0
     },
     "api_operation_buffers_threading": {
@@ -55,10 +61,22 @@
       "skipped": 0
     },
     "api_operation_command_buffer_copyBufferToBuffer": {
-      "passed": 3,
+      "passed": 4,
       "warned": 0,
       "failed": 0,
       "skipped": 0
+    },
+    "api_operation_command_buffer_image_copy": {
+      "passed": 1590,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 990
+    },
+    "api_operation_command_buffer_programmable_immediate": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 87,
+      "skipped": 15
     },
     "api_operation_command_buffer_programmable_state_tracking": {
       "passed": 18,
@@ -67,9 +85,21 @@
       "skipped": 0
     },
     "api_operation_command_buffer_queries_occlusionQuery": {
-      "passed": 1,
+      "passed": 236,
       "warned": 0,
-      "failed": 210,
+      "failed": 8,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_queries_timestampQuery": {
+      "passed": 19,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_operation_command_buffer_render_render_bundle": {
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_command_buffer_render_state_tracking": {
@@ -91,13 +121,31 @@
       "skipped": 0
     },
     "api_operation_device_all_limits_and_features": {
-      "passed": 0,
+      "passed": 1,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_device_lost": {
       "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_labels": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_limits_max_combined_limits": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_operation_memory_sync_buffer_multiple_buffers": {
+      "passed": 260,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -109,9 +157,9 @@
       "skipped": 0
     },
     "api_operation_memory_sync_texture_readonly_depth_stencil": {
-      "passed": 0,
+      "passed": 16,
       "warned": 0,
-      "failed": 16,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_memory_sync_texture_same_subresource": {
@@ -132,29 +180,41 @@
       "failed": 0,
       "skipped": 3
     },
-    "api_operation_queue_writeBuffer": {
-      "passed": 10,
-      "warned": 0,
-      "failed": 7,
-      "skipped": 0
-    },
-    "api_operation_render_pass_clear_value": {
-      "passed": 0,
-      "warned": 0,
-      "failed": 30,
-      "skipped": 4
-    },
-    "api_operation_render_pass_resolve": {
-      "passed": 2,
+    "api_operation_pipeline_pipeline_layout_created_with_null_bind_group_layout": {
+      "passed": 24,
       "warned": 0,
       "failed": 0,
       "skipped": 0
     },
-    "api_operation_render_pass_storeOp": {
-      "passed": 70,
+    "api_operation_queue_writeBuffer": {
+      "passed": 17,
       "warned": 0,
-      "failed": 8,
+      "failed": 0,
       "skipped": 0
+    },
+    "api_operation_reflection": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "api_operation_render_pass_clear_value": {
+      "passed": 30,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    "api_operation_render_pass_resolve": {
+      "passed": 44,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 12
+    },
+    "api_operation_render_pass_storeOp": {
+      "passed": 80,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 12
     },
     "api_operation_render_pass_storeop2": {
       "passed": 2,
@@ -162,10 +222,16 @@
       "failed": 0,
       "skipped": 0
     },
-    "api_operation_render_pipeline_culling_tests": {
-      "passed": 0,
+    "api_operation_render_pass_transient_attachment": {
+      "passed": 1,
       "warned": 0,
-      "failed": 6,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_operation_render_pipeline_culling_tests": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_render_pipeline_overrides": {
@@ -175,10 +241,10 @@
       "skipped": 0
     },
     "api_operation_render_pipeline_pipeline_output_targets": {
-      "passed": 68,
+      "passed": 70,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 12
     },
     "api_operation_render_pipeline_primitive_topology": {
       "passed": 20,
@@ -187,9 +253,9 @@
       "skipped": 0
     },
     "api_operation_render_pipeline_sample_mask": {
-      "passed": 0,
+      "passed": 68,
       "warned": 0,
-      "failed": 68,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_render_pipeline_vertex_only_render_pipeline": {
@@ -198,40 +264,40 @@
       "failed": 0,
       "skipped": 1
     },
+    "api_operation_rendering_basic": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
     "api_operation_rendering_3d_texture_slices": {
       "passed": 10,
       "warned": 0,
       "failed": 0,
       "skipped": 0
     },
-    "api_operation_rendering_basic": {
-      "passed": 2,
-      "warned": 0,
-      "failed": 4,
-      "skipped": 0
-    },
     "api_operation_rendering_color_target_state": {
-      "passed": 623,
+      "passed": 627,
       "warned": 0,
       "failed": 2,
-      "skipped": 0
+      "skipped": 25
     },
     "api_operation_rendering_depth": {
-      "passed": 0,
+      "passed": 130,
       "warned": 0,
-      "failed": 130,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_rendering_depth_bias": {
-      "passed": 0,
+      "passed": 13,
       "warned": 0,
-      "failed": 13,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_rendering_depth_clip_clamp": {
-      "passed": 0,
+      "passed": 50,
       "warned": 0,
-      "failed": 80,
+      "failed": 30,
       "skipped": 0
     },
     "api_operation_rendering_draw": {
@@ -247,9 +313,9 @@
       "skipped": 0
     },
     "api_operation_rendering_stencil": {
-      "passed": 0,
+      "passed": 191,
       "warned": 0,
-      "failed": 188,
+      "failed": 0,
       "skipped": 0
     },
     "api_operation_resource_init_buffer": {
@@ -259,10 +325,10 @@
       "skipped": 0
     },
     "api_operation_resource_init_texture_zero": {
-      "passed": 333,
+      "passed": 349,
       "warned": 0,
-      "failed": 16,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 54
     },
     "api_operation_sampling_anisotropy": {
       "passed": 3,
@@ -271,10 +337,10 @@
       "skipped": 0
     },
     "api_operation_sampling_filter_mode": {
-      "passed": 65,
+      "passed": 70,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 30
     },
     "api_operation_sampling_sampler_texture": {
       "passed": 1,
@@ -283,25 +349,25 @@
       "skipped": 0
     },
     "api_operation_shader_module_compilation_info": {
-      "passed": 8,
+      "passed": 14,
       "warned": 0,
-      "failed": 8,
+      "failed": 2,
       "skipped": 0
     },
     "api_operation_storage_texture_read_only": {
       "passed": 210,
       "warned": 0,
-      "failed": 45,
-      "skipped": 0
+      "failed": 30,
+      "skipped": 360
     },
     "api_operation_storage_texture_read_write": {
       "passed": 30,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 370
     },
     "api_operation_texture_view_format_reinterpretation": {
-      "passed": 12,
+      "passed": 6,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -312,16 +378,22 @@
       "failed": 0,
       "skipped": 3
     },
-    "api_operation_texture_view_write": {
-      "passed": 146,
+    "api_operation_texture_view_texture_component_swizzle": {
+      "passed": 265,
       "warned": 0,
       "failed": 0,
-      "skipped": 2
+      "skipped": 264
+    },
+    "api_operation_texture_view_write": {
+      "passed": 154,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 184
     },
     "api_operation_uncapturederror": {
       "passed": 0,
       "warned": 0,
-      "failed": 2,
+      "failed": 5,
       "skipped": 2
     },
     "api_operation_vertex_state_correctness": {
@@ -337,213 +409,267 @@
       "skipped": 0
     },
     "api_validation_buffer_create": {
-      "passed": 128,
+      "passed": 74,
       "warned": 0,
-      "failed": 20,
+      "failed": 11,
       "skipped": 0
     },
     "api_validation_buffer_destroy": {
-      "passed": 3,
+      "passed": 4,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_buffer_mapping": {
+      "passed": 13,
+      "warned": 0,
+      "failed": 22,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_features_clip_distances": {
+      "passed": 368,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_features_query_types": {
+      "passed": 5,
       "warned": 0,
       "failed": 1,
       "skipped": 0
     },
-    "api_validation_buffer_mapping": {
-      "passed": 2,
-      "warned": 0,
-      "failed": 33,
-      "skipped": 0
-    },
-    "api_validation_capability_checks_features_clip_distances": {
-      "passed": 304,
-      "warned": 0,
-      "failed": 64,
-      "skipped": 0
-    },
-    "api_validation_capability_checks_features_query_types": {
-      "passed": 3,
-      "warned": 0,
-      "failed": 3,
-      "skipped": 0
-    },
     "api_validation_capability_checks_features_texture_formats": {
-      "passed": 49,
+      "passed": 77,
       "warned": 0,
-      "failed": 162,
-      "skipped": 546
+      "failed": 186,
+      "skipped": 794
+    },
+    "api_validation_capability_checks_features_texture_formats_tier1": {
+      "passed": 123,
+      "warned": 0,
+      "failed": 48,
+      "skipped": 176
+    },
+    "api_validation_capability_checks_features_texture_formats_tier2": {
+      "passed": 30,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 31
     },
     "api_validation_capability_checks_limits_maxBindGroups": {
-      "passed": 63,
+      "passed": 77,
       "warned": 0,
-      "failed": 38,
+      "failed": 24,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxBindGroupsPlusVertexBuffers": {
-      "passed": 20,
+      "passed": 16,
       "warned": 0,
-      "failed": 8,
-      "skipped": 12
+      "failed": 0,
+      "skipped": 24
     },
     "api_validation_capability_checks_limits_maxBindingsPerBindGroup": {
-      "passed": 57,
+      "passed": 71,
       "warned": 0,
-      "failed": 14,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxBufferSize": {
-      "passed": 8,
+      "passed": 10,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxColorAttachmentBytesPerSample": {
-      "passed": 286,
+      "passed": 370,
       "warned": 0,
-      "failed": 114,
+      "failed": 30,
       "skipped": 0
     },
-    "api_validation_capability_checks_limits_maxComputeInvocationsPerWorkgroup": {
-      "passed": 16,
+    "api_validation_capability_checks_limits_maxColorAttachments": {
+      "passed": 26,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
+      "skipped": 16
+    },
+    "api_validation_capability_checks_limits_maxComputeInvocationsPerWorkgroup": {
+      "passed": 20,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxComputeWorkgroupSizeX": {
-      "passed": 17,
+      "passed": 21,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxComputeWorkgroupSizeY": {
-      "passed": 17,
+      "passed": 21,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxComputeWorkgroupSizeZ": {
-      "passed": 17,
+      "passed": 21,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxComputeWorkgroupStorageSize": {
-      "passed": 370,
+      "passed": 740,
       "warned": 0,
-      "failed": 370,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxComputeWorkgroupsPerDimension": {
-      "passed": 49,
+      "passed": 37,
       "warned": 0,
-      "failed": 12,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 24
     },
     "api_validation_capability_checks_limits_maxDynamicStorageBuffersPerPipelineLayout": {
-      "passed": 24,
+      "passed": 110,
       "warned": 0,
-      "failed": 6,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 10
     },
     "api_validation_capability_checks_limits_maxDynamicUniformBuffersPerPipelineLayout": {
-      "passed": 56,
+      "passed": 80,
       "warned": 0,
-      "failed": 14,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxInterStageShaderVariables": {
-      "passed": 416,
+      "passed": 840,
       "warned": 0,
-      "failed": 224,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 1040
     },
     "api_validation_capability_checks_limits_maxStorageBufferBindingSize": {
-      "passed": 18,
+      "passed": 22,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
+    },
+    "api_validation_capability_checks_limits_maxStorageBuffersInFragmentStage": {
+      "passed": 134,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 8
+    },
+    "api_validation_capability_checks_limits_maxStorageBuffersInVertexStage": {
+      "passed": 74,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 8
     },
     "api_validation_capability_checks_limits_maxStorageBuffersPerShaderStage": {
-      "passed": 810,
+      "passed": 420,
       "warned": 0,
-      "failed": 390,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 280
+    },
+    "api_validation_capability_checks_limits_maxStorageTexturesInFragmentStage": {
+      "passed": 194,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 8
+    },
+    "api_validation_capability_checks_limits_maxStorageTexturesInVertexStage": {
+      "passed": 74,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 8
     },
     "api_validation_capability_checks_limits_maxStorageTexturesPerShaderStage": {
-      "passed": 336,
+      "passed": 960,
       "warned": 0,
-      "failed": 84,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxTextureArrayLayers": {
-      "passed": 8,
+      "passed": 10,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxTextureDimension1D": {
-      "passed": 8,
+      "passed": 10,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxTextureDimension2D": {
-      "passed": 16,
+      "passed": 18,
       "warned": 0,
-      "failed": 10,
-      "skipped": 24
+      "failed": 0,
+      "skipped": 32
     },
     "api_validation_capability_checks_limits_maxTextureDimension3D": {
-      "passed": 8,
+      "passed": 10,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxUniformBufferBindingSize": {
-      "passed": 17,
+      "passed": 13,
       "warned": 0,
-      "failed": 4,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 8
     },
     "api_validation_capability_checks_limits_maxVertexAttributes": {
-      "passed": 16,
+      "passed": 20,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxVertexBufferArrayStride": {
-      "passed": 17,
+      "passed": 21,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_capability_checks_limits_maxVertexBuffers": {
-      "passed": 33,
+      "passed": 41,
       "warned": 0,
-      "failed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_minStorageBufferOffsetAlignment": {
+      "passed": 22,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_capability_checks_limits_minUniformBufferOffsetAlignment": {
+      "passed": 22,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_compute_pipeline": {
-      "passed": 214,
+      "passed": 262,
       "warned": 0,
-      "failed": 16,
-      "skipped": 0
+      "failed": 6,
+      "skipped": 6
     },
     "api_validation_createBindGroup": {
-      "passed": 471,
+      "passed": 506,
       "warned": 0,
-      "failed": 2,
-      "skipped": 0
+      "failed": 78,
+      "skipped": 1317
     },
     "api_validation_createBindGroupLayout": {
-      "passed": 113,
+      "passed": 236,
       "warned": 0,
       "failed": 0,
-      "skipped": 237
+      "skipped": 132
     },
     "api_validation_createPipelineLayout": {
-      "passed": 4,
+      "passed": 8,
       "warned": 0,
-      "failed": 0,
+      "failed": 6,
       "skipped": 0
     },
     "api_validation_createSampler": {
@@ -553,16 +679,16 @@
       "skipped": 0
     },
     "api_validation_createTexture": {
-      "passed": 1999,
+      "passed": 2111,
       "warned": 0,
-      "failed": 0,
-      "skipped": 676
+      "failed": 5,
+      "skipped": 1037
     },
     "api_validation_createView": {
-      "passed": 1155,
+      "passed": 712,
       "warned": 0,
-      "failed": 1,
-      "skipped": 1071
+      "failed": 2,
+      "skipped": 653
     },
     "api_validation_debugMarker": {
       "passed": 3,
@@ -570,16 +696,22 @@
       "failed": 0,
       "skipped": 0
     },
-    "api_validation_encoding_beginComputePass": {
-      "passed": 2,
+    "api_validation_dispatch": {
+      "passed": 0,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
+      "skipped": 4
+    },
+    "api_validation_encoding_beginComputePass": {
+      "passed": 6,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_encoding_beginRenderPass": {
-      "passed": 1,
+      "passed": 4,
       "warned": 0,
-      "failed": 3,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_encoding_cmds_clearBuffer": {
@@ -601,15 +733,15 @@
       "skipped": 0
     },
     "api_validation_encoding_cmds_copyTextureToTexture": {
-      "passed": 280,
+      "passed": 2080,
       "warned": 0,
       "failed": 0,
-      "skipped": 54
+      "skipped": 1114
     },
     "api_validation_encoding_cmds_debug": {
-      "passed": 11,
+      "passed": 12,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_encoding_cmds_index_access": {
@@ -618,10 +750,22 @@
       "failed": 0,
       "skipped": 0
     },
-    "api_validation_encoding_cmds_render_dynamic_state": {
-      "passed": 4,
+    "api_validation_encoding_cmds_render_draw": {
+      "passed": 82,
       "warned": 0,
-      "failed": 3,
+      "failed": 16,
+      "skipped": 1
+    },
+    "api_validation_encoding_cmds_render_dynamic_state": {
+      "passed": 7,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_render_indirect_draw": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_encoding_cmds_render_indirect_multi_draw": {
@@ -630,8 +774,20 @@
       "failed": 0,
       "skipped": 6
     },
+    "api_validation_encoding_cmds_render_setIndexBuffer": {
+      "passed": 5,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
     "api_validation_encoding_cmds_render_setPipeline": {
       "passed": 2,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_cmds_render_setVertexBuffer": {
+      "passed": 6,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -642,17 +798,53 @@
       "failed": 0,
       "skipped": 2
     },
-    "api_validation_encoding_queries_begin_end": {
-      "passed": 0,
+    "api_validation_encoding_cmds_setBindGroup": {
+      "passed": 94,
+      "warned": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "api_validation_encoding_createRenderBundleEncoder": {
+      "passed": 100,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 50
+    },
+    "api_validation_encoding_encoder_open_state": {
+      "passed": 47,
       "warned": 0,
       "failed": 3,
+      "skipped": 2
+    },
+    "api_validation_encoding_encoder_state": {
+      "passed": 16,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_programmable_pipeline_bind_group_compat": {
+      "passed": 200,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api_validation_encoding_programmable_pipeline_immediate": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 19,
+      "skipped": 161
+    },
+    "api_validation_encoding_queries_begin_end": {
+      "passed": 3,
+      "warned": 0,
+      "failed": 0,
       "skipped": 1
     },
     "api_validation_encoding_queries_general": {
-      "passed": 2,
+      "passed": 5,
       "warned": 0,
-      "failed": 3,
-      "skipped": 4
+      "failed": 0,
+      "skipped": 0
     },
     "api_validation_encoding_queries_resolveQuerySet": {
       "passed": 14,
@@ -661,21 +853,21 @@
       "skipped": 0
     },
     "api_validation_encoding_render_bundle": {
-      "passed": 14,
+      "passed": 17,
       "warned": 0,
-      "failed": 7,
+      "failed": 4,
       "skipped": 0
     },
     "api_validation_error_scope": {
-      "passed": 20,
+      "passed": 45,
       "warned": 0,
-      "failed": 29,
+      "failed": 4,
       "skipped": 0
     },
     "api_validation_getBindGroupLayout": {
-      "passed": 8,
+      "passed": 14,
       "warned": 0,
-      "failed": 6,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_gpu_external_texture_expiration": {
@@ -685,28 +877,28 @@
       "skipped": 9
     },
     "api_validation_image_copy_buffer_related": {
-      "passed": 391,
+      "passed": 433,
       "warned": 0,
       "failed": 0,
-      "skipped": 114
+      "skipped": 252
     },
     "api_validation_image_copy_buffer_texture_copies": {
-      "passed": 40,
+      "passed": 318,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 168
     },
     "api_validation_image_copy_layout_related": {
-      "passed": 1544,
-      "warned": 0,
-      "failed": 2,
-      "skipped": 456
-    },
-    "api_validation_image_copy_texture_related": {
-      "passed": 1518,
+      "passed": 1714,
       "warned": 0,
       "failed": 0,
-      "skipped": 570
+      "skipped": 1008
+    },
+    "api_validation_image_copy_texture_related": {
+      "passed": 1644,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 1020
     },
     "api_validation_layout_shader_compat": {
       "passed": 110,
@@ -718,6 +910,12 @@
       "passed": 128,
       "warned": 0,
       "failed": 32,
+      "skipped": 0
+    },
+    "api_validation_pipeline_immediates": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 4,
       "skipped": 0
     },
     "api_validation_query_set_create": {
@@ -733,16 +931,16 @@
       "skipped": 0
     },
     "api_validation_queue_buffer_mapped": {
-      "passed": 0,
+      "passed": 5,
       "warned": 0,
-      "failed": 5,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_queue_copyToTexture_CopyExternalImageToTexture": {
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 127
+      "skipped": 133
     },
     "api_validation_queue_destroyed_buffer": {
       "passed": 8,
@@ -751,15 +949,15 @@
       "skipped": 0
     },
     "api_validation_queue_destroyed_query_set": {
-      "passed": 1,
+      "passed": 4,
       "warned": 0,
-      "failed": 1,
-      "skipped": 1
+      "failed": 0,
+      "skipped": 0
     },
     "api_validation_queue_destroyed_texture": {
-      "passed": 5,
+      "passed": 6,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_queue_submit": {
@@ -769,9 +967,9 @@
       "skipped": 0
     },
     "api_validation_queue_writeBuffer": {
-      "passed": 5,
+      "passed": 6,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_queue_writeTexture": {
@@ -781,19 +979,19 @@
       "skipped": 0
     },
     "api_validation_render_pass_attachment_compatibility": {
-      "passed": 38,
+      "passed": 62,
       "warned": 0,
-      "failed": 24,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_render_pass_render_pass_descriptor": {
-      "passed": 105,
+      "passed": 160,
       "warned": 0,
-      "failed": 20,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 26
     },
     "api_validation_render_pass_resolve": {
-      "passed": 20,
+      "passed": 23,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -802,7 +1000,7 @@
       "passed": 1146,
       "warned": 0,
       "failed": 0,
-      "skipped": 76
+      "skipped": 88
     },
     "api_validation_render_pipeline_float32_blendable": {
       "passed": 4,
@@ -811,22 +1009,22 @@
       "skipped": 0
     },
     "api_validation_render_pipeline_fragment_state": {
-      "passed": 3542,
+      "passed": 3711,
       "warned": 0,
-      "failed": 168,
-      "skipped": 76
+      "failed": 4,
+      "skipped": 118
     },
     "api_validation_render_pipeline_inter_stage": {
-      "passed": 78,
+      "passed": 82,
       "warned": 0,
-      "failed": 14,
+      "failed": 8,
       "skipped": 0
     },
     "api_validation_render_pipeline_misc": {
-      "passed": 7,
+      "passed": 41,
       "warned": 0,
-      "failed": 1,
-      "skipped": 0
+      "failed": 2,
+      "skipped": 6
     },
     "api_validation_render_pipeline_multisample_state": {
       "passed": 6,
@@ -877,21 +1075,21 @@
       "skipped": 0
     },
     "api_validation_resource_usages_texture_in_pass_encoder": {
-      "passed": 617,
+      "passed": 629,
       "warned": 0,
-      "failed": 14,
+      "failed": 2,
       "skipped": 0
     },
     "api_validation_resource_usages_texture_in_render_common": {
-      "passed": 2760,
+      "passed": 2808,
       "warned": 0,
-      "failed": 48,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_resource_usages_texture_in_render_misc": {
-      "passed": 152,
+      "passed": 154,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "api_validation_shader_module_entry_point": {
@@ -906,6 +1104,12 @@
       "failed": 0,
       "skipped": 0
     },
+    "api_validation_state_device_lost_destroy": {
+      "passed": 1155,
+      "warned": 0,
+      "failed": 1181,
+      "skipped": 1022
+    },
     "api_validation_texture_bgra8unorm_storage": {
       "passed": 2,
       "warned": 0,
@@ -913,9 +1117,9 @@
       "skipped": 4
     },
     "api_validation_texture_destroy": {
-      "passed": 12,
+      "passed": 15,
       "warned": 0,
-      "failed": 18,
+      "failed": 15,
       "skipped": 0
     },
     "api_validation_texture_float32_filterable": {
@@ -942,6 +1146,18 @@
       "failed": 0,
       "skipped": 0
     },
+    "compat_api_validation_createBindGroupLayout_limits": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
+    },
+    "compat_api_validation_createPipelineLayout": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
+    },
     "compat_api_validation_encoding_cmds_copyTextureToBuffer": {
       "passed": 14,
       "warned": 0,
@@ -949,15 +1165,21 @@
       "skipped": 38
     },
     "compat_api_validation_encoding_cmds_copyTextureToTexture": {
-      "passed": 15,
+      "passed": 45,
       "warned": 0,
       "failed": 0,
-      "skipped": 38
+      "skipped": 44
     },
     "compat_api_validation_encoding_programmable_pipeline_bind_group_compat": {
       "passed": 66,
       "warned": 0,
       "failed": 0,
+      "skipped": 0
+    },
+    "compat_api_validation_pipeline_creation": {
+      "passed": 86,
+      "warned": 0,
+      "failed": 36,
       "skipped": 0
     },
     "compat_api_validation_render_pipeline_depth_stencil_state": {
@@ -971,6 +1193,12 @@
       "warned": 0,
       "failed": 0,
       "skipped": 0
+    },
+    "compat_api_validation_render_pipeline_in_stage_limits": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 4
     },
     "compat_api_validation_render_pipeline_unsupported_wgsl": {
       "passed": 104,
@@ -999,19 +1227,25 @@
     "examples": {
       "passed": 18,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 3
     },
     "idl_constants_flags": {
-      "passed": 26,
+      "passed": 28,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "idl_constructable": {
       "passed": 7,
       "warned": 0,
       "failed": 1,
+      "skipped": 0
+    },
+    "idl_javascript": {
+      "passed": 80,
+      "warned": 0,
+      "failed": 14,
       "skipped": 0
     },
     "print_environment": {
@@ -1024,7 +1258,7 @@
       "passed": 88,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 12
     },
     "shader_execution_expression_access_matrix_index": {
       "passed": 333,
@@ -1033,9 +1267,9 @@
       "skipped": 0
     },
     "shader_execution_expression_access_structure_index": {
-      "passed": 49,
+      "passed": 50,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_expression_access_vector_components": {
@@ -1435,9 +1669,9 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_bitcast": {
-      "passed": 276,
+      "passed": 354,
       "warned": 0,
-      "failed": 182,
+      "failed": 104,
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_ceil": {
@@ -1573,9 +1807,9 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_extractBits": {
-      "passed": 24,
+      "passed": 32,
       "warned": 0,
-      "failed": 8,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_firstLeadingBit": {
@@ -1633,9 +1867,9 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_insertBits": {
-      "passed": 24,
+      "passed": 32,
       "warned": 0,
-      "failed": 8,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_inversesqrt": {
@@ -1777,9 +2011,9 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_reflect": {
-      "passed": 18,
+      "passed": 24,
       "warned": 0,
-      "failed": 9,
+      "failed": 3,
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_reverseBits": {
@@ -1801,7 +2035,7 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_select": {
-      "passed": 147,
+      "passed": 155,
       "warned": 0,
       "failed": 7,
       "skipped": 42
@@ -1852,7 +2086,7 @@
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 4018
+      "skipped": 4053
     },
     "shader_execution_expression_call_builtin_subgroupAll": {
       "passed": 0,
@@ -1900,7 +2134,7 @@
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 4018
+      "skipped": 4053
     },
     "shader_execution_expression_call_builtin_subgroupShuffle": {
       "passed": 0,
@@ -1921,22 +2155,22 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_textureDimensions": {
-      "passed": 113,
-      "warned": 0,
-      "failed": 1,
-      "skipped": 38
-    },
-    "shader_execution_expression_call_builtin_textureLoad": {
-      "passed": 780,
-      "warned": 0,
-      "failed": 96,
-      "skipped": 231
-    },
-    "shader_execution_expression_call_builtin_textureNumLayers": {
-      "passed": 40,
+      "passed": 119,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 77
+    },
+    "shader_execution_expression_call_builtin_textureLoad": {
+      "passed": 918,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 693
+    },
+    "shader_execution_expression_call_builtin_textureNumLayers": {
+      "passed": 42,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 46
     },
     "shader_execution_expression_call_builtin_textureNumLevels": {
       "passed": 14,
@@ -1957,16 +2191,16 @@
       "skipped": 54
     },
     "shader_execution_expression_call_builtin_textureStore": {
-      "passed": 193,
+      "passed": 433,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 760
     },
     "shader_execution_expression_call_builtin_texture_utils": {
-      "passed": 42,
+      "passed": 81,
       "warned": 0,
-      "failed": 39,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 6
     },
     "shader_execution_expression_call_builtin_transpose": {
       "passed": 54,
@@ -1975,7 +2209,7 @@
       "skipped": 0
     },
     "shader_execution_expression_call_builtin_trunc": {
-      "passed": 32,
+      "passed": 40,
       "warned": 0,
       "failed": 4,
       "skipped": 0
@@ -2029,7 +2263,7 @@
       "skipped": 4
     },
     "shader_execution_expression_call_builtin_workgroupUniformLoad": {
-      "passed": 28,
+      "passed": 40,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2038,7 +2272,7 @@
       "passed": 36,
       "warned": 0,
       "failed": 0,
-      "skipped": 67
+      "skipped": 85
     },
     "shader_execution_expression_constructor_non_zero": {
       "passed": 2118,
@@ -2143,9 +2377,9 @@
       "skipped": 0
     },
     "shader_execution_expression_unary_i32_conversion": {
-      "passed": 72,
+      "passed": 88,
       "warned": 0,
-      "failed": 16,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_expression_unary_u32_complement": {
@@ -2155,9 +2389,9 @@
       "skipped": 0
     },
     "shader_execution_expression_unary_u32_conversion": {
-      "passed": 72,
+      "passed": 88,
       "warned": 0,
-      "failed": 16,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_float_parse": {
@@ -2227,7 +2461,7 @@
       "skipped": 0
     },
     "shader_execution_limits": {
-      "passed": 26,
+      "passed": 28,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2266,10 +2500,16 @@
       "passed": 12,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 60
     },
     "shader_execution_memory_model_weak": {
       "passed": 12,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_execution_override": {
+      "passed": 3,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2287,19 +2527,19 @@
       "skipped": 0
     },
     "shader_execution_robust_access_vertex": {
-      "passed": 314,
+      "passed": 320,
       "warned": 0,
-      "failed": 6,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_shader_io_compute_builtins": {
       "passed": 24,
       "warned": 0,
       "failed": 0,
-      "skipped": 62
+      "skipped": 124
     },
     "shader_execution_shader_io_fragment_builtins": {
-      "passed": 180,
+      "passed": 184,
       "warned": 0,
       "failed": 32,
       "skipped": 22
@@ -2323,15 +2563,15 @@
       "skipped": 0
     },
     "shader_execution_shader_io_workgroup_size": {
-      "passed": 102,
+      "passed": 113,
       "warned": 0,
       "failed": 0,
-      "skipped": 378
+      "skipped": 527
     },
     "shader_execution_shadow": {
-      "passed": 6,
+      "passed": 7,
       "warned": 0,
-      "failed": 1,
+      "failed": 0,
       "skipped": 0
     },
     "shader_execution_stage": {
@@ -2341,7 +2581,7 @@
       "skipped": 0
     },
     "shader_execution_statement_compound": {
-      "passed": 3,
+      "passed": 4,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2364,6 +2604,12 @@
       "failed": 0,
       "skipped": 0
     },
+    "shader_execution_statement_swizzle_assignment": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 22
+    },
     "shader_execution_value_init": {
       "passed": 66,
       "warned": 0,
@@ -2378,6 +2624,12 @@
     },
     "shader_validation_const_assert_const_assert": {
       "passed": 18,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shader_validation_decl_assignment_statement": {
+      "passed": 7,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2401,15 +2653,15 @@
       "skipped": 1
     },
     "shader_validation_decl_let": {
-      "passed": 29,
+      "passed": 33,
       "warned": 0,
       "failed": 0,
       "skipped": 0
     },
     "shader_validation_decl_override": {
-      "passed": 40,
+      "passed": 64,
       "warned": 0,
-      "failed": 0,
+      "failed": 3,
       "skipped": 0
     },
     "shader_validation_decl_var": {
@@ -2419,7 +2671,7 @@
       "skipped": 0
     },
     "shader_validation_expression_access_array": {
-      "passed": 57,
+      "passed": 74,
       "warned": 0,
       "failed": 2,
       "skipped": 0
@@ -2455,7 +2707,7 @@
       "skipped": 0
     },
     "shader_validation_expression_binary_bitwise_shift": {
-      "passed": 982,
+      "passed": 1010,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -2479,9 +2731,9 @@
       "skipped": 0
     },
     "shader_validation_expression_binary_short_circuiting_and_or": {
-      "passed": 827,
+      "passed": 851,
       "warned": 0,
-      "failed": 29,
+      "failed": 45,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_abs": {
@@ -2563,9 +2815,9 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_bitcast": {
-      "passed": 138,
+      "passed": 212,
       "warned": 0,
-      "failed": 106,
+      "failed": 32,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_ceil": {
@@ -2671,15 +2923,15 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_extractBits": {
-      "passed": 33,
+      "passed": 50,
       "warned": 0,
-      "failed": 20,
+      "failed": 3,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_faceForward": {
-      "passed": 40,
+      "passed": 55,
       "warned": 0,
-      "failed": 19,
+      "failed": 4,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_firstLeadingBit": {
@@ -2719,9 +2971,9 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_insertBits": {
-      "passed": 89,
+      "passed": 114,
       "warned": 0,
-      "failed": 28,
+      "failed": 3,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_inverseSqrt": {
@@ -2845,16 +3097,16 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_quadBroadcast": {
-      "passed": 0,
+      "passed": 1,
       "warned": 0,
       "failed": 0,
-      "skipped": 477
+      "skipped": 476
     },
     "shader_validation_expression_call_builtin_quadSwap": {
-      "passed": 0,
+      "passed": 6,
       "warned": 0,
       "failed": 0,
-      "skipped": 1794
+      "skipped": 1788
     },
     "shader_validation_expression_call_builtin_quantizeToF16": {
       "passed": 20,
@@ -2869,15 +3121,15 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_reflect": {
-      "passed": 12,
+      "passed": 25,
       "warned": 0,
-      "failed": 19,
+      "failed": 6,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_refract": {
-      "passed": 65,
+      "passed": 83,
       "warned": 0,
-      "failed": 24,
+      "failed": 6,
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_reverseBits": {
@@ -2947,46 +3199,46 @@
       "skipped": 443
     },
     "shader_validation_expression_call_builtin_subgroupAnyAll": {
-      "passed": 0,
+      "passed": 4,
       "warned": 0,
       "failed": 0,
-      "skipped": 116
+      "skipped": 112
     },
     "shader_validation_expression_call_builtin_subgroupBallot": {
-      "passed": 0,
+      "passed": 1,
       "warned": 0,
       "failed": 0,
-      "skipped": 58
+      "skipped": 57
     },
     "shader_validation_expression_call_builtin_subgroupBitwise": {
-      "passed": 0,
+      "passed": 6,
       "warned": 0,
       "failed": 0,
-      "skipped": 1794
+      "skipped": 1788
     },
     "shader_validation_expression_call_builtin_subgroupBroadcast": {
-      "passed": 0,
+      "passed": 1,
       "warned": 0,
       "failed": 0,
-      "skipped": 477
+      "skipped": 476
     },
     "shader_validation_expression_call_builtin_subgroupBroadcastFirst": {
-      "passed": 0,
+      "passed": 1,
       "warned": 0,
       "failed": 0,
-      "skipped": 438
+      "skipped": 437
     },
     "shader_validation_expression_call_builtin_subgroupElect": {
-      "passed": 0,
+      "passed": 2,
       "warned": 0,
       "failed": 0,
-      "skipped": 58
+      "skipped": 56
     },
     "shader_validation_expression_call_builtin_subgroupMinMax": {
-      "passed": 0,
+      "passed": 4,
       "warned": 0,
       "failed": 0,
-      "skipped": 1196
+      "skipped": 1192
     },
     "shader_validation_expression_call_builtin_subgroupMul": {
       "passed": 0,
@@ -2995,10 +3247,10 @@
       "skipped": 443
     },
     "shader_validation_expression_call_builtin_subgroupShuffle": {
-      "passed": 0,
+      "passed": 8,
       "warned": 0,
       "failed": 0,
-      "skipped": 2517
+      "skipped": 2509
     },
     "shader_validation_expression_call_builtin_tan": {
       "passed": 41,
@@ -3091,7 +3343,7 @@
       "skipped": 0
     },
     "shader_validation_expression_call_builtin_textureSampleLevel": {
-      "passed": 1041,
+      "passed": 1125,
       "warned": 0,
       "failed": 12,
       "skipped": 0
@@ -3165,7 +3417,7 @@
     "shader_validation_expression_call_builtin_workgroupUniformLoad": {
       "passed": 22,
       "warned": 0,
-      "failed": 2,
+      "failed": 0,
       "skipped": 0
     },
     "shader_validation_expression_early_evaluation": {
@@ -3265,10 +3517,16 @@
       "skipped": 0
     },
     "shader_validation_extension_readonly_and_readwrite_storage_textures": {
-      "passed": 2,
+      "passed": 1,
+      "warned": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "shader_validation_extension_subgroup_size_control": {
+      "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 7
     },
     "shader_validation_functions_alias_analysis": {
       "passed": 10,
@@ -3277,7 +3535,7 @@
       "skipped": 620
     },
     "shader_validation_functions_restrictions": {
-      "passed": 257,
+      "passed": 263,
       "warned": 0,
       "failed": 60,
       "skipped": 0
@@ -3307,15 +3565,15 @@
       "skipped": 0
     },
     "shader_validation_parse_enable": {
-      "passed": 13,
+      "passed": 14,
       "warned": 0,
       "failed": 0,
       "skipped": 3
     },
     "shader_validation_parse_identifiers": {
-      "passed": 2531,
+      "passed": 2541,
       "warned": 0,
-      "failed": 10,
+      "failed": 0,
       "skipped": 0
     },
     "shader_validation_parse_literal": {
@@ -3331,7 +3589,7 @@
       "skipped": 0
     },
     "shader_validation_parse_requires": {
-      "passed": 19,
+      "passed": 26,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -3367,10 +3625,10 @@
       "skipped": 0
     },
     "shader_validation_shader_io_builtins": {
-      "passed": 585,
+      "passed": 604,
       "warned": 0,
       "failed": 0,
-      "skipped": 120
+      "skipped": 156
     },
     "shader_validation_shader_io_entry_point": {
       "passed": 15,
@@ -3403,7 +3661,7 @@
       "skipped": 49
     },
     "shader_validation_shader_io_invariant": {
-      "passed": 62,
+      "passed": 74,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -3415,9 +3673,9 @@
       "skipped": 0
     },
     "shader_validation_shader_io_locations": {
-      "passed": 235,
+      "passed": 239,
       "warned": 0,
-      "failed": 4,
+      "failed": 0,
       "skipped": 0
     },
     "shader_validation_shader_io_pipeline_stage": {
@@ -3433,7 +3691,7 @@
       "skipped": 0
     },
     "shader_validation_shader_io_workgroup_size": {
-      "passed": 50,
+      "passed": 51,
       "warned": 0,
       "failed": 7,
       "skipped": 0
@@ -3469,7 +3727,7 @@
       "skipped": 0
     },
     "shader_validation_statement_continuing": {
-      "passed": 39,
+      "passed": 40,
       "warned": 0,
       "failed": 0,
       "skipped": 0
@@ -3528,6 +3786,12 @@
       "failed": 0,
       "skipped": 0
     },
+    "shader_validation_statement_swizzle_assignment": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 19
+    },
     "shader_validation_statement_while": {
       "passed": 42,
       "warned": 0,
@@ -3583,10 +3847,10 @@
       "skipped": 0
     },
     "shader_validation_types_textures": {
-      "passed": 683,
+      "passed": 797,
       "warned": 0,
-      "failed": 103,
-      "skipped": 0
+      "failed": 37,
+      "skipped": 24
     },
     "shader_validation_types_vector": {
       "passed": 43,
@@ -3595,34 +3859,34 @@
       "skipped": 0
     },
     "shader_validation_uniformity_uniformity": {
-      "passed": 166,
+      "passed": 174,
       "warned": 0,
-      "failed": 267,
-      "skipped": 14
+      "failed": 409,
+      "skipped": 227
     },
     "util_texture_color_space_conversions": {
       "passed": 0,
       "warned": 0,
-      "failed": 2,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 2
     },
     "util_texture_texel_data": {
       "passed": 31,
       "warned": 0,
       "failed": 6,
-      "skipped": 0
+      "skipped": 6
     },
     "util_texture_texture_ok": {
       "passed": 8,
       "warned": 0,
       "failed": 0,
-      "skipped": 0
+      "skipped": 4
     },
     "web_platform_canvas_configure": {
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 236
+      "skipped": 308
     },
     "web_platform_canvas_context_creation": {
       "passed": 0,
@@ -3633,8 +3897,8 @@
     "web_platform_canvas_getCurrentTexture": {
       "passed": 0,
       "warned": 0,
-      "failed": 1,
-      "skipped": 15
+      "failed": 0,
+      "skipped": 30
     },
     "web_platform_canvas_getPreferredCanvasFormat": {
       "passed": 1,
@@ -3651,26 +3915,32 @@
     "web_platform_copyToTexture_ImageBitmap": {
       "passed": 0,
       "warned": 0,
-      "failed": 448,
-      "skipped": 224
+      "failed": 0,
+      "skipped": 864
     },
     "web_platform_copyToTexture_ImageData": {
       "passed": 0,
       "warned": 0,
-      "failed": 56,
-      "skipped": 0
+      "failed": 0,
+      "skipped": 72
     },
     "web_platform_copyToTexture_canvas": {
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 1040
+      "skipped": 1360
     },
     "web_platform_copyToTexture_image": {
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 58
+      "skipped": 74
+    },
+    "web_platform_copyToTexture_image_file": {
+      "passed": 0,
+      "warned": 0,
+      "failed": 0,
+      "skipped": 40
     },
     "web_platform_copyToTexture_video": {
       "passed": 0,
@@ -3682,11 +3952,8 @@
       "passed": 0,
       "warned": 0,
       "failed": 0,
-      "skipped": 146
+      "skipped": 162
     }
   },
-  "runtime_trapped_specs": [
-    "api_operation_memory_sync_buffer_multiple_buffers",
-    "api_validation_encoding_cmds_render_indirect_draw"
-  ]
+  "runtime_trapped_specs": []
 }
