@@ -598,25 +598,6 @@ impl ToCore<wgpu_types::BindingType> for webgpu::GpuStorageTextureBindingLayout 
     }
 }
 
-// see begin_render_pass
-// impl<'a> ToCore<wgpu_core::command::RenderPassDescriptor<'a>> for webgpu::GpuRenderPassDescriptor {
-//     fn to_core(self, table: &ResourceTable) -> wgpu_core::command::RenderPassDescriptor<'a> {
-//         wgpu_core::command::RenderPassDescriptor {
-//             label: self.label.map(|l| l.into()),
-//             color_attachments: self
-//                 .color_attachments
-//                 .into_iter()
-//                 .map(|c| Some(c.to_core(table)))
-//                 .collect::<Vec<_>>()
-//                 .into(),
-//             // depth_stencil_attachment: self.depth_stencil_attachment.map(|d| d.to_core(table)),
-//             // timestamp_writes: self.timestamp_writes,
-//             // occlusion_query_set: self.occlusion_query_set,
-//             // TODO: self.max_draw_count not used
-//         }
-//     }
-// }
-
 type RenderPassDepthStencilAttachment =
     wgpu_core::command::RenderPassDepthStencilAttachment<Arc<wgpu_core::resource::TextureView>>;
 
