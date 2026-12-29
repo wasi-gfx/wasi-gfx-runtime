@@ -339,7 +339,8 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
                 lod_min_clamp: 0.0,
                 lod_max_clamp: 32.0,
                 compare: None,
-                // TODO: make sure that anisotropy_clamp actually corresponds to maxAnisotropy
+                // anisotropy_clamp corresponds to maxAnisotropy
+                // https://github.com/gfx-rs/wgpu/blob/2cbe919ce41d8ce7d82481485e553ed2ac84ec07/wgpu/src/backend/webgpu.rs#L2736
                 anisotropy_clamp: 1,
                 // border_color is not present in WebGPU
                 border_color: None,

@@ -473,7 +473,8 @@ impl<'a> ToCore<wgpu_core::resource::SamplerDescriptor<'a>> for webgpu::GpuSampl
             lod_min_clamp: self.lod_min_clamp.unwrap_or(0.0),
             lod_max_clamp: self.lod_max_clamp.unwrap_or(32.0),
             compare: self.compare.map(|compare| compare.into()),
-            // TODO: make sure that anisotropy_clamp actually corresponds to maxAnisotropy
+            // anisotropy_clamp corresponds to maxAnisotropy
+            // https://github.com/gfx-rs/wgpu/blob/2cbe919ce41d8ce7d82481485e553ed2ac84ec07/wgpu/src/backend/webgpu.rs#L2736
             anisotropy_clamp: self.max_anisotropy.unwrap_or(1),
             // border_color is not present in WebGPU
             border_color: None,
