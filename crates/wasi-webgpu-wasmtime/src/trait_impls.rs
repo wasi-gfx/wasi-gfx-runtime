@@ -1067,6 +1067,7 @@ impl<'a> webgpu::HostGpuQueue for WasiWebGpuCtx<'a> {
                 data.len()
             ));
         }
+        let data = cap_write_buffer(data, buffer_offset, buffer.size());
         queue.write_buffer(Arc::clone(buffer), buffer_offset, data);
         Ok(Ok(()))
     }
@@ -1357,7 +1358,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         self.table
             .get(&command_encoder)?
             .command_encoder
-            .push_debug_group(&group_label);
+            .push_debug_group(cap_debug_label(&group_label));
         Ok(())
     }
 
@@ -1380,7 +1381,7 @@ impl<'a> webgpu::HostGpuCommandEncoder for WasiWebGpuCtx<'a> {
         self.table
             .get(&command_encoder)?
             .command_encoder
-            .insert_debug_marker(&marker_label);
+            .insert_debug_marker(cap_debug_label(&marker_label));
         Ok(())
     }
 
@@ -1534,7 +1535,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         group_label: String,
     ) -> wasmtime::Result<()> {
         let render_pass = &mut self.table.get_mut(&render_pass)?.render_pass;
-        render_pass.push_debug_group(&group_label, 0);
+        render_pass.push_debug_group(cap_debug_label(&group_label), 0);
         Ok(())
     }
 
@@ -1553,7 +1554,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
         marker_label: String,
     ) -> wasmtime::Result<()> {
         let render_pass = &mut self.table.get_mut(&render_pass)?.render_pass;
-        render_pass.insert_debug_marker(&marker_label, 0);
+        render_pass.insert_debug_marker(cap_debug_label(&marker_label), 0);
         Ok(())
     }
 
@@ -1584,6 +1585,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
+        let dynamic_offsets = cap_dynamic_offsets(dynamic_offsets, render_pass.device().limits());
         render_pass.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
@@ -1686,6 +1688,7 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<()> {
         let contents = immediates_contents(&data, data_offset, data_size)?;
         let render_pass = &mut self.table.get_mut(&render_pass)?.render_pass;
+        let contents = cap_immediates(contents, render_pass.device().limits().max_immediate_size);
         render_pass.set_immediates(range_offset, contents);
         Ok(())
     }
@@ -1869,7 +1872,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         group_label: String,
     ) -> wasmtime::Result<()> {
         let compute_pass = &mut self.table.get_mut(&compute_pass)?.compute_pass;
-        compute_pass.push_debug_group(&group_label, 0);
+        compute_pass.push_debug_group(cap_debug_label(&group_label), 0);
         Ok(())
     }
 
@@ -1888,7 +1891,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         label: String,
     ) -> wasmtime::Result<()> {
         let compute_pass = &mut self.table.get_mut(&compute_pass)?.compute_pass;
-        compute_pass.insert_debug_marker(&label, 0);
+        compute_pass.insert_debug_marker(cap_debug_label(&label), 0);
         Ok(())
     }
 
@@ -1920,6 +1923,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
+        let dynamic_offsets = cap_dynamic_offsets(dynamic_offsets, compute_pass.device().limits());
         compute_pass.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
@@ -1934,6 +1938,7 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<()> {
         let contents = immediates_contents(&data, data_offset, data_size)?;
         let compute_pass = &mut self.table.get_mut(&compute_pass)?.compute_pass;
+        let contents = cap_immediates(contents, compute_pass.device().limits().max_immediate_size);
         compute_pass.set_immediates(range_offset, contents);
         Ok(())
     }
@@ -1946,27 +1951,6 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
         Ok(())
     }
 }
-// impl<'a> webgpu::HostGpuPipelineError for WasiWebGpu<'a> {
-//     fn new(
-//         &mut self,
-//         _message: Option<String>,
-//         _options: webgpu::GpuPipelineErrorInit,
-//     ) -> Resource<webgpu::GpuPipelineError> {
-//         bail!("TODO:")
-//     }
-
-//     fn reason(
-//         &mut self,
-//         _self_: Resource<webgpu::GpuPipelineError>,
-//     ) -> webgpu::GpuPipelineErrorReason {
-//         bail!("TODO:")
-//     }
-
-//     fn drop(&mut self, error: Resource<webgpu::GpuPipelineError>) -> wasmtime::Result<()> {
-//         self.table.delete(error)?;
-//         Ok(())
-//     }
-// }
 impl<'a> webgpu::HostGpuCompilationMessage for WasiWebGpuCtx<'a> {
     fn message(
         &mut self,
@@ -2114,7 +2098,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         group_label: String,
     ) -> wasmtime::Result<()> {
         let bundle_encoder = &mut self.table.get_mut(&bundle_encoder)?.render_bundle_encoder;
-        bundle_encoder.push_debug_group(&group_label);
+        bundle_encoder.push_debug_group(cap_debug_label(&group_label));
         Ok(())
     }
 
@@ -2133,7 +2117,7 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
         marker_label: String,
     ) -> wasmtime::Result<()> {
         let bundle_encoder = &mut self.table.get_mut(&bundle_encoder)?.render_bundle_encoder;
-        bundle_encoder.insert_debug_marker(&marker_label);
+        bundle_encoder.insert_debug_marker(cap_debug_label(&marker_label));
         Ok(())
     }
 
@@ -2165,6 +2149,8 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
             Err(e) => return Ok(Err(e)),
         };
 
+        let dynamic_offsets =
+            cap_dynamic_offsets(dynamic_offsets, bundle_encoder.device().limits());
         bundle_encoder.set_bind_group(index, bind_group, dynamic_offsets);
         Ok(Ok(()))
     }
@@ -2287,6 +2273,10 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
     ) -> wasmtime::Result<()> {
         let contents = immediates_contents(&data, data_offset, data_size)?;
         let bundle_encoder = &mut self.table.get_mut(&bundle_encoder)?.render_bundle_encoder;
+        let contents = cap_immediates(
+            contents,
+            bundle_encoder.device().limits().max_immediate_size,
+        );
         bundle_encoder.set_immediates(range_offset, contents);
         Ok(())
     }
@@ -3347,6 +3337,61 @@ fn immediates_contents(
     Ok(contents)
 }
 
+/// Shortens `contents` so wgpu-core never stores guest-sized immediates.
+///
+/// wgpu-core copies all of `contents` into the pass and checks `maxImmediateSize` only at `end` or `finish`, so a guest could grow host memory without limit. Contents longer than the limit fail that check whatever the range offset, and so does the smallest multiple of 4 above the limit, with the same validation error.
+///
+/// `contents` must be a multiple of 4 bytes, as `immediates_contents` checks.
+fn cap_immediates(contents: &[u8], max_immediate_size: u32) -> &[u8] {
+    let limit = max_immediate_size as usize;
+    if contents.len() <= limit {
+        return contents;
+    }
+    &contents[..(limit / 4 + 1) * 4]
+}
+
+/// Shortens `dynamic_offsets` so wgpu-core never stores a guest-sized list.
+///
+/// wgpu-core copies every offset into the pass and checks their count against the bind group only at `end` or `finish`, so a guest could grow host memory without limit. Creating a bind group layout fails if it has more dynamic bindings than these two limits allow, so a longer list fails that check for any bind group, and so does a list one longer than the limits, with the same validation error.
+fn cap_dynamic_offsets<'a>(
+    dynamic_offsets: &'a [webgpu::GpuBufferDynamicOffset],
+    limits: &wgpu_types::Limits,
+) -> &'a [webgpu::GpuBufferDynamicOffset] {
+    let cap = limits.max_dynamic_uniform_buffers_per_pipeline_layout as usize
+        + limits.max_dynamic_storage_buffers_per_pipeline_layout as usize
+        + 1;
+    &dynamic_offsets[..dynamic_offsets.len().min(cap)]
+}
+
+/// Shortens `data` so wgpu-core never stores a guest-sized write that doesn't fit in the buffer.
+///
+/// wgpu-core copies all of `data` into a staging buffer before checking that it fits, and keeps the staging buffer until the next submit even when that check fails, so a guest could grow host memory without limit. Data that doesn't fit after `buffer_offset` fails that check, and so does the smallest multiple of 4 that doesn't fit, with the same validation error.
+///
+/// `data` must be a multiple of 4 bytes, as `write_buffer_with_copy` checks.
+fn cap_write_buffer(data: &[u8], buffer_offset: u64, buffer_size: u64) -> &[u8] {
+    let room = buffer_size.saturating_sub(buffer_offset);
+    if data.len() as u64 <= room {
+        return data;
+    }
+    // `room` is less than `data.len()` here, so it fits in a `usize`.
+    let room = room as usize;
+    &data[..(room / 4 + 1) * 4]
+}
+
+/// The longest debug group or marker label passed to wgpu-core, in bytes.
+const MAX_DEBUG_LABEL_LEN: usize = 1024;
+
+/// Shortens `label` to `MAX_DEBUG_LABEL_LEN` bytes, at a char boundary.
+///
+/// wgpu-core stores every debug group and marker label until the encoder finishes, and the spec sets no length limit, so a guest could grow host memory without limit.
+///
+/// https://www.w3.org/TR/webgpu/#debug-markers
+/// From the spec:
+/// > Like object labels, these labels have no required behavior, but may be shown in error messages and browser developer tools, and may be passed to native API backends.
+fn cap_debug_label(label: &str) -> &str {
+    &label[..label.floor_char_boundary(MAX_DEBUG_LABEL_LEN)]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3429,6 +3474,204 @@ mod tests {
                 "{len}/{data_offset:?}/{data_size:?}"
             );
         }
+    }
+
+    #[test]
+    fn cap_immediates_stays_over_the_limit() {
+        let data = vec![0; 1024];
+        // Within the limit: unchanged.
+        assert_eq!(cap_immediates(&data[..64], 64).len(), 64);
+        assert_eq!(cap_immediates(&data[..0], 0).len(), 0);
+        // Over the limit: the smallest multiple of 4 above it.
+        assert_eq!(cap_immediates(&data, 64).len(), 68);
+        assert_eq!(cap_immediates(&data, 63).len(), 64);
+        assert_eq!(cap_immediates(&data, 0).len(), 4);
+    }
+
+    #[test]
+    fn cap_dynamic_offsets_stays_over_the_limits() {
+        let limits = wgpu_types::Limits::default();
+        let max = (limits.max_dynamic_uniform_buffers_per_pipeline_layout
+            + limits.max_dynamic_storage_buffers_per_pipeline_layout) as usize;
+        let offsets = vec![0; 1024];
+        assert_eq!(cap_dynamic_offsets(&offsets[..max], &limits).len(), max);
+        assert_eq!(cap_dynamic_offsets(&offsets, &limits).len(), max + 1);
+    }
+
+    #[test]
+    fn cap_write_buffer_stays_outside_the_buffer() {
+        let data = vec![0; 1024];
+        // Fits: unchanged.
+        assert_eq!(cap_write_buffer(&data[..16], 0, 16).len(), 16);
+        assert_eq!(cap_write_buffer(&data[..8], 8, 16).len(), 8);
+        // Doesn't fit: the smallest multiple of 4 that still doesn't.
+        assert_eq!(cap_write_buffer(&data, 0, 16).len(), 20);
+        assert_eq!(cap_write_buffer(&data, 8, 16).len(), 12);
+        assert_eq!(cap_write_buffer(&data, 0, 15).len(), 16);
+        // Offsets past the end, including one that would overflow `buffer_offset + size`.
+        assert_eq!(cap_write_buffer(&data, 32, 16).len(), 4);
+        assert_eq!(cap_write_buffer(&data, u64::MAX, 16).len(), 4);
+        // A buffer size past `usize::MAX` on 32-bit hosts doesn't truncate.
+        assert_eq!(cap_write_buffer(&data, 0, u64::MAX).len(), 1024);
+    }
+
+    #[test]
+    fn cap_debug_label_cuts_at_a_char_boundary() {
+        assert_eq!(cap_debug_label("short"), "short");
+        let long = "a".repeat(MAX_DEBUG_LABEL_LEN + 10);
+        assert_eq!(cap_debug_label(&long).len(), MAX_DEBUG_LABEL_LEN);
+        // A 2-byte char across the limit is dropped whole.
+        let straddling = format!("{}é", "a".repeat(MAX_DEBUG_LABEL_LEN - 1));
+        assert_eq!(
+            cap_debug_label(&straddling),
+            &straddling[..MAX_DEBUG_LABEL_LEN - 1]
+        );
+    }
+
+    /// Records into a compute pass through the host, then ends the pass and finishes its encoder, returning the validation error, if any.
+    fn compute_pass_validation_error(
+        instance: &Arc<wgpu_core::instance::Instance>,
+        device: &Device,
+        table: &mut wasmtime::component::ResourceTable,
+        record: impl FnOnce(
+            &mut WasiWebGpuCtx,
+            Resource<webgpu::GpuComputePassEncoder>,
+        ) -> wasmtime::Result<()>,
+    ) -> Option<webgpu::GpuError> {
+        let encoder = device
+            .device
+            .create_command_encoder(&wgpu_types::CommandEncoderDescriptor::default());
+        let pass = encoder.begin_compute_pass(&wgpu_core::command::ComputePassDescriptor {
+            label: None,
+            timestamp_writes: None,
+        });
+        let pass = table
+            .push(ComputePassEncoder {
+                compute_pass: pass,
+                label: String::new(),
+            })
+            .unwrap();
+        let options = Default::default();
+        let mut ctx = WasiWebGpuCtx {
+            instance,
+            table,
+            poll_notifier: &|_: crate::PollDevicesRequest| {},
+            options: &options,
+        };
+        validation_error(&device.error_handler, || {
+            record(&mut ctx, Resource::new_borrow(pass.rep()))?;
+            webgpu::HostGpuComputePassEncoder::end(&mut ctx, Resource::new_borrow(pass.rep()))?;
+            encoder.finish(&wgpu_types::CommandBufferDescriptor::default());
+            Ok(())
+        })
+    }
+
+    #[test]
+    fn oversized_immediates_are_still_a_validation_error() {
+        let (instance, device) = noop_device();
+        let mut table = wasmtime::component::ResourceTable::new();
+        // The noop device's `maxImmediateSize` is 0, so only empty immediates are valid.
+        for (len, invalid) in [(0, false), (1 << 20, true)] {
+            let err = compute_pass_validation_error(&instance, &device, &mut table, |ctx, pass| {
+                webgpu::HostGpuComputePassEncoder::set_immediates(
+                    ctx,
+                    pass,
+                    0,
+                    vec![0; len],
+                    None,
+                    None,
+                )
+            });
+            assert_eq!(err.is_some(), invalid, "{len}: {err:?}");
+        }
+    }
+
+    #[test]
+    fn too_many_dynamic_offsets_are_still_a_validation_error() {
+        let (instance, device) = noop_device();
+        let layout = device.device.create_bind_group_layout(
+            &wgpu_core::binding_model::BindGroupLayoutDescriptor {
+                label: None,
+                entries: std::borrow::Cow::Owned(Vec::<wgpu_types::BindGroupLayoutEntry>::new()),
+            },
+        );
+        let bind_group =
+            device
+                .device
+                .create_bind_group(&wgpu_core::binding_model::BindGroupDescriptor {
+                    label: None,
+                    layout,
+                    entries: std::borrow::Cow::Owned(vec![]),
+                });
+        let mut table = wasmtime::component::ResourceTable::new();
+        let bind_group = table
+            .push(BindGroup {
+                bind_group,
+                label: String::new(),
+            })
+            .unwrap();
+        // The bind group has no dynamic bindings, so only an empty list is valid.
+        for (len, invalid) in [(0, false), (1 << 20, true)] {
+            let err = compute_pass_validation_error(&instance, &device, &mut table, |ctx, pass| {
+                webgpu::HostGpuComputePassEncoder::set_bind_group(
+                    ctx,
+                    pass,
+                    0,
+                    Some(Resource::new_borrow(bind_group.rep())),
+                    Some(vec![0; len]),
+                    None,
+                    None,
+                )?
+                .unwrap();
+                Ok(())
+            });
+            assert_eq!(err.is_some(), invalid, "{len}: {err:?}");
+        }
+    }
+
+    #[test]
+    fn oversized_write_buffer_is_still_a_validation_error() {
+        let (instance, device) = noop_device();
+        let mut table = wasmtime::component::ResourceTable::new();
+        let buffer = table
+            .push(new_buffer(
+                &device,
+                wgpu_types::BufferUsages::COPY_DST,
+                false,
+            ))
+            .unwrap();
+        let error_handler = &device.error_handler;
+        let queue = table
+            .push(Queue {
+                queue: Arc::clone(&device.queue),
+                label: Arc::clone(&device.queue_label),
+            })
+            .unwrap();
+        let options = Default::default();
+        let mut ctx = WasiWebGpuCtx {
+            instance: &instance,
+            table: &mut table,
+            poll_notifier: &|_: crate::PollDevicesRequest| {},
+            options: &options,
+        };
+        let mut write = |buffer_offset, len| {
+            webgpu::HostGpuQueue::write_buffer_with_copy(
+                &mut ctx,
+                Resource::new_borrow(queue.rep()),
+                Resource::new_borrow(buffer.rep()),
+                buffer_offset,
+                vec![0; len],
+                None,
+                None,
+            )
+            .map(|result| result.unwrap())
+        };
+
+        assert!(validation_error(error_handler, || write(0, 16)).is_none());
+        // Overruns the 16 byte buffer from its start, from inside it, and from past its end.
+        assert!(validation_error(error_handler, || write(0, 1 << 20)).is_some());
+        assert!(validation_error(error_handler, || write(8, 1 << 20)).is_some());
+        assert!(validation_error(error_handler, || write(32, 1 << 20)).is_some());
     }
 
     fn noop_device() -> (Arc<wgpu_core::instance::Instance>, Device) {
