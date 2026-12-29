@@ -1677,13 +1677,16 @@ impl<'a> webgpu::HostGpuRenderPassEncoder for WasiWebGpuCtx<'a> {
 
     fn set_immediates(
         &mut self,
-        _render_pass: Resource<webgpu::GpuRenderPassEncoder>,
-        _range_offset: u32,
-        _data: Vec<u8>,
-        _data_offset: Option<u64>,
-        _data_size: Option<u64>,
+        render_pass: Resource<webgpu::GpuRenderPassEncoder>,
+        range_offset: u32,
+        data: Vec<u8>,
+        data_offset: Option<u64>,
+        data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO: gpu-render-pass-encoder.set-immediates")
+        let contents = immediates_contents(&data, data_offset, data_size)?;
+        let render_pass = &mut self.table.get_mut(&render_pass)?.render_pass;
+        render_pass.set_immediates(range_offset, contents);
+        Ok(())
     }
 
     fn drop(
@@ -1972,13 +1975,16 @@ impl<'a> webgpu::HostGpuComputePassEncoder for WasiWebGpuCtx<'a> {
 
     fn set_immediates(
         &mut self,
-        _render_pass: Resource<webgpu::GpuComputePassEncoder>,
-        _range_offset: u32,
-        _data: Vec<u8>,
-        _data_offset: Option<u64>,
-        _data_size: Option<u64>,
+        compute_pass: Resource<webgpu::GpuComputePassEncoder>,
+        range_offset: u32,
+        data: Vec<u8>,
+        data_offset: Option<u64>,
+        data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO: gpu-compute-pass-encoder.set-immediates")
+        let contents = immediates_contents(&data, data_offset, data_size)?;
+        let compute_pass = &mut self.table.get_mut(&compute_pass)?.compute_pass;
+        compute_pass.set_immediates(range_offset, contents);
+        Ok(())
     }
 
     fn drop(
@@ -2322,13 +2328,16 @@ impl<'a> webgpu::HostGpuRenderBundleEncoder for WasiWebGpuCtx<'a> {
 
     fn set_immediates(
         &mut self,
-        _render_pass: Resource<webgpu::GpuRenderBundleEncoder>,
-        _range_offset: u32,
-        _data: Vec<u8>,
-        _data_offset: Option<u64>,
-        _data_size: Option<u64>,
+        bundle_encoder: Resource<webgpu::GpuRenderBundleEncoder>,
+        range_offset: u32,
+        data: Vec<u8>,
+        data_offset: Option<u64>,
+        data_size: Option<u64>,
     ) -> wasmtime::Result<()> {
-        bail!("TODO: gpu-render-bundle-encoder.set-immediates")
+        let contents = immediates_contents(&data, data_offset, data_size)?;
+        let bundle_encoder = &mut self.table.get_mut(&bundle_encoder)?.render_bundle_encoder;
+        bundle_encoder.set_immediates(range_offset, contents);
+        Ok(())
     }
 
     fn drop(&mut self, encoder: Resource<webgpu::GpuRenderBundleEncoder>) -> wasmtime::Result<()> {
@@ -3342,6 +3351,51 @@ fn dynamic_offsets(
     })
 }
 
+/// Selects the bytes of `data` that `set-immediates` writes.
+fn immediates_contents(
+    data: &[u8],
+    data_offset: Option<u64>,
+    data_size: Option<u64>,
+) -> wasmtime::Result<&[u8]> {
+    // https://www.w3.org/TR/webgpu/#dom-gpubindingcommandsmixin-setimmediates
+    // From the spec:
+    // > 4. If any of the following conditions are unsatisfied, throw an OperationError and return.
+    // >  - contentsSize ≥ 0.
+    // >  - dataOffset + contentsSize ≤ dataElementCount.
+    // >  - contentsSize, converted to bytes, is a multiple of 4.
+    //
+    // `set-immediates` can't return an `OperationError` yet, so invalid contents trap.
+    // TODO: return OperationError once able to
+    let contents = usize::try_from(data_offset.unwrap_or(0))
+        .ok()
+        .and_then(|start| data.get(start..))
+        .and_then(|rest| match data_size {
+            None => Some(rest),
+            Some(size) => rest.get(..usize::try_from(size).ok()?),
+        });
+    let Some(contents) = contents else {
+        let data_offset = data_offset.unwrap_or(0);
+        match data_size {
+            Some(size) => bail!(
+                "OperationError: data-offset {data_offset} + data-size {size} is out of range for data of length {}",
+                data.len()
+            ),
+            None => bail!(
+                "OperationError: data-offset {data_offset} is out of range for data of length {}",
+                data.len()
+            ),
+        }
+    };
+    // wgpu-core's `RenderBundleEncoder::set_immediates` asserts this instead of reporting an error.
+    if contents.len() % 4 != 0 {
+        bail!(
+            "OperationError: immediates size {} is not a multiple of 4 bytes",
+            contents.len()
+        );
+    }
+    Ok(contents)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3382,6 +3436,48 @@ mod tests {
             }
         }
         assert!(dynamic_offsets(None, Some(1), None).is_err());
+    }
+
+    #[test]
+    fn immediates_contents_in_range() {
+        let data: Vec<u8> = (0..16).collect();
+        for (data_offset, data_size, expected) in [
+            (None, None, &data[..]),
+            (Some(4), None, &data[4..]),
+            (Some(4), Some(8), &data[4..12]),
+            (None, Some(0), &data[..0]),
+            (Some(16), None, &data[16..]),
+        ] {
+            assert_eq!(
+                immediates_contents(&data, data_offset, data_size).unwrap(),
+                expected,
+                "{data_offset:?}/{data_size:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn immediates_contents_out_of_range_or_unaligned() {
+        for (len, data_offset, data_size) in [
+            // Out of range.
+            (16, Some(17), None),
+            (16, None, Some(20)),
+            (16, Some(8), Some(12)),
+            // Values that would overflow `data_offset + data_size`, or truncate as `usize` on 32-bit hosts.
+            (16, Some(u64::MAX), None),
+            (16, Some(4), Some(u64::MAX)),
+            (16, Some(1 << 32), None),
+            // Not a multiple of 4 bytes.
+            (16, None, Some(3)),
+            (16, Some(1), None),
+            (15, None, None),
+        ] {
+            let data = vec![0; len];
+            assert!(
+                immediates_contents(&data, data_offset, data_size).is_err(),
+                "{len}/{data_offset:?}/{data_size:?}"
+            );
+        }
     }
 
     fn noop_device() -> (Arc<wgpu_core::instance::Instance>, Device) {
