@@ -495,55 +495,47 @@ impl<'a> ToCore<wgpu_types::CommandBufferDescriptor<wgpu_core::Label<'a>>>
     }
 }
 
-type BindGroupLayoutDescriptor<'a> =
-    wgpu_core::binding_model::BindGroupLayoutDescriptor<'a, wgpu_types::BindGroupLayoutEntry>;
+type BindGroupLayoutDescriptor<'a> = wgpu_core::binding_model::BindGroupLayoutDescriptor<
+    'a,
+    wgpu_core::binding_model::BindGroupLayoutEntry,
+>;
 
-impl<'a> ToCore<wasmtime::Result<BindGroupLayoutDescriptor<'a>>>
-    for webgpu::GpuBindGroupLayoutDescriptor
-{
-    fn to_core(self, table: &ResourceTable) -> wasmtime::Result<BindGroupLayoutDescriptor<'a>> {
-        Ok(wgpu_core::binding_model::BindGroupLayoutDescriptor {
+impl<'a> ToCore<BindGroupLayoutDescriptor<'a>> for webgpu::GpuBindGroupLayoutDescriptor {
+    fn to_core(self, table: &ResourceTable) -> BindGroupLayoutDescriptor<'a> {
+        wgpu_core::binding_model::BindGroupLayoutDescriptor {
             label: self.label.map(|l| l.into()),
             entries: self
                 .entries
                 .into_iter()
                 .map(|entry| entry.to_core(table))
-                .collect::<wasmtime::Result<Vec<_>>>()?
+                .collect::<Vec<_>>()
                 .into(),
-        })
+        }
     }
 }
 
-impl ToCore<wasmtime::Result<wgpu_types::BindGroupLayoutEntry>>
-    for webgpu::GpuBindGroupLayoutEntry
-{
-    fn to_core(self, table: &ResourceTable) -> wasmtime::Result<wgpu_types::BindGroupLayoutEntry> {
-        Ok(wgpu_types::BindGroupLayoutEntry {
+impl ToCore<wgpu_core::binding_model::BindGroupLayoutEntry> for webgpu::GpuBindGroupLayoutEntry {
+    fn to_core(self, table: &ResourceTable) -> wgpu_core::binding_model::BindGroupLayoutEntry {
+        wgpu_core::binding_model::BindGroupLayoutEntry {
             binding: self.binding,
             visibility: self.visibility.try_into().unwrap(),
-            ty: match (
-                self.buffer,
-                self.sampler,
-                self.texture,
-                self.storage_texture,
-            ) {
-                (Some(buffer), None, None, None) => buffer.to_core(table),
-                (None, Some(sampler), None, None) => sampler.to_core(table),
-                (None, None, Some(texture), None) => texture.to_core(table),
-                (None, None, None, Some(storage_texture)) => storage_texture.to_core(table),
-                (None, None, None, None) => bail!("TODO: gpu-bind-group-layout-entry with none of buffer, sampler, texture, storage-texture set"),
-                _ => bail!("TODO: gpu-bind-group-layout-entry with more than one of buffer, sampler, texture, storage-texture set"),
-            },
-            // count is not present in WebGPU
+            buffer: self.buffer.map(|b| b.to_core(table)),
+            sampler: self.sampler.map(|s| s.to_core(table)),
+            texture: self.texture.map(|t| t.to_core(table)),
+            storage_texture: self.storage_texture.map(|st| st.to_core(table)),
+            // external textures not present in wasi:webgpu
+            external_texture: None,
+            // count and acceleration_structures is not present in WebGPU
             count: None,
-        })
+            acceleration_structure: None,
+        }
     }
 }
 
-impl ToCore<wgpu_types::BindingType> for webgpu::GpuBufferBindingLayout {
-    fn to_core(self, _table: &ResourceTable) -> wgpu_types::BindingType {
+impl ToCore<wgpu_core::binding_model::BufferBindingLayout> for webgpu::GpuBufferBindingLayout {
+    fn to_core(self, _table: &ResourceTable) -> wgpu_core::binding_model::BufferBindingLayout {
         // https://www.w3.org/TR/webgpu/#dictdef-gpubufferbindinglayout
-        wgpu_types::BindingType::Buffer {
+        wgpu_core::binding_model::BufferBindingLayout {
             ty: self
                 .type_
                 .map(|t| t.into())
@@ -554,21 +546,22 @@ impl ToCore<wgpu_types::BindingType> for webgpu::GpuBufferBindingLayout {
     }
 }
 
-impl ToCore<wgpu_types::BindingType> for webgpu::GpuSamplerBindingLayout {
-    fn to_core(self, _table: &ResourceTable) -> wgpu_types::BindingType {
+impl ToCore<wgpu_core::binding_model::SamplerBindingLayout> for webgpu::GpuSamplerBindingLayout {
+    fn to_core(self, _table: &ResourceTable) -> wgpu_core::binding_model::SamplerBindingLayout {
         // https://www.w3.org/TR/webgpu/#dictdef-gpusamplerbindinglayout
-        wgpu_types::BindingType::Sampler(
-            self.type_
+        wgpu_core::binding_model::SamplerBindingLayout {
+            ty: self
+                .type_
                 .map(|t| t.into())
                 .unwrap_or(wgpu_types::SamplerBindingType::Filtering),
-        )
+        }
     }
 }
 
-impl ToCore<wgpu_types::BindingType> for webgpu::GpuTextureBindingLayout {
-    fn to_core(self, _table: &ResourceTable) -> wgpu_types::BindingType {
+impl ToCore<wgpu_core::binding_model::TextureBindingLayout> for webgpu::GpuTextureBindingLayout {
+    fn to_core(self, _table: &ResourceTable) -> wgpu_core::binding_model::TextureBindingLayout {
         // https://www.w3.org/TR/webgpu/#enumdef-gputexturesampletype
-        wgpu_types::BindingType::Texture {
+        wgpu_core::binding_model::TextureBindingLayout {
             sample_type: self
                 .sample_type
                 .map(|st| st.into())
@@ -582,10 +575,12 @@ impl ToCore<wgpu_types::BindingType> for webgpu::GpuTextureBindingLayout {
     }
 }
 
-impl ToCore<wgpu_types::BindingType> for webgpu::GpuStorageTextureBindingLayout {
-    fn to_core(self, _table: &ResourceTable) -> wgpu_types::BindingType {
+type StorageTextureBindingLayout = wgpu_core::binding_model::StorageTextureBindingLayout;
+
+impl ToCore<StorageTextureBindingLayout> for webgpu::GpuStorageTextureBindingLayout {
+    fn to_core(self, _table: &ResourceTable) -> StorageTextureBindingLayout {
         // https://www.w3.org/TR/webgpu/#dictdef-gpustoragetexturebindinglayout
-        wgpu_types::BindingType::StorageTexture {
+        StorageTextureBindingLayout {
             access: self
                 .access
                 .map(|access| access.into())
