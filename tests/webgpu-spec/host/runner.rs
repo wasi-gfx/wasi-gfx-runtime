@@ -104,6 +104,8 @@ pub(crate) fn spawn_epoch_ticker(engine: &Engine) {
 fn new_store(engine: &Engine) -> Store<WorkloadState> {
     let mut store = Store::new(engine, WorkloadState::new());
     store.epoch_deadline_async_yield_and_update(1);
+    // wasmtime's default of 100,000 is too few for specs that keep many objects alive, like timestampQuery's 65,536 query sets, each with a pass encoder.
+    store.set_max_component_handles(1_000_000);
     store
 }
 
