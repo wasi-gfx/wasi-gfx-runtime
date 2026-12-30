@@ -19,9 +19,9 @@
       "skipped": 0
     },
     "api_operation_buffers_map": {
-      "passed": 79,
+      "passed": 55,
       "warned": 0,
-      "failed": 68,
+      "failed": 92,
       "skipped": 0
     },
     "api_operation_buffers_map_ArrayBuffer": {
