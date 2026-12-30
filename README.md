@@ -8,9 +8,9 @@ See [app examples](/examples/apps) for a example apps.
 
 Install the following:
 ```shell
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32-wasip3
 cargo install wasm-tools
-cargo install wkg@0.15.1
+cargo install wkg@0.16.3
 ```
 
 ### Setup

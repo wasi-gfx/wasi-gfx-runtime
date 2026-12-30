@@ -13,31 +13,30 @@ members = [
 ]
 
 [workspace.package]
-version = "0.5.2"
+version = "0.8.1"
 edition = "2024"
 license = "Apache-2.0 WITH LLVM-exception"
 repository = "https://github.com/wasi-gfx/wasi-gfx-runtime"
 
 [workspace.dependencies]
-shared = { path = "crates/shared", version = "0.5.2", package = "wasi-gfx-runtime-shared" }
-frame-buffer-wasmtime = { path = "crates/frame-buffer-wasmtime", version = "0.5.2" }
-wasi-webgpu-wasmtime = { path = "crates/wasi-webgpu-wasmtime", version = "0.5.2" }
+shared = { path = "crates/shared", version = "0.8.1", package = "wasi-gfx-runtime-shared" }
+frame-buffer-wasmtime = { path = "crates/frame-buffer-wasmtime", version = "0.8.1" }
+wasi-webgpu-wasmtime = { path = "crates/wasi-webgpu-wasmtime", version = "0.8.1" }
 
-clap = { version = "4.6.8", features = ["derive"] }
-wasmtime = ">=46, <=51"
-wasmtime-wasi = ">=46, <=51"
+clap = { version = "4.6.10", features = ["derive"] }
+wasmtime = "52.0.1"
+wasmtime-wasi = "52.0.1"
 anyhow = "1.0.105"
 winit = { version = "0.30.13", features = ["android-native-activity"] }
-wgpu-core = "30.0.2"
-wgpu-types = "30.0.2"
+wgpu-core = "31.0.1"
+wgpu-types = "31.0.1"
 raw-window-handle = "0.6.2"
-rand = "0.10.4"
 futures = "0.3.34"
-futures-lite = "2.6.1"
-tokio = { version = "1.54.1", features = ["full"] }
+futures-lite = "2.7.0"
+tokio = { version = "1.55.1", features = ["full"] }
 softbuffer = "0.4.8"
-env_logger = "0.11.12"
+env_logger = "0.11.13"
 log = "0.4.35"
 async-broadcast = "0.7.2"
-wit-bindgen = { version = "0.63.0", features = ["futures-stream"] }
+wit-bindgen = { version = "0.64.1", features = ["futures-stream"] }
 bytemuck = "1.25.2"

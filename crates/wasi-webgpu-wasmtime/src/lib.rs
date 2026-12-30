@@ -17,10 +17,9 @@ mod enum_conversions;
 mod flags_conversions;
 mod to_core_conversions;
 
-mod owned;
+mod error;
 mod trait_impls;
 mod types;
-pub use owned::{Owned, Release};
 pub use types::*;
 
 mod poll;
@@ -112,7 +111,8 @@ pub trait WasiWebGpuCtxView: Send {
 }
 
 pub struct WasiWebGpuCtx<'a> {
-    pub instance: &'a Arc<wgpu_core::global::Global>,
+    /// A wgpu-core Instance created with [`wgpu_types::InstanceFlags::STRICT_WEBGPU_COMPLIANCE`]
+    pub instance: &'a Arc<wgpu_core::instance::Instance>,
     /// Notified each time the instance needs polling.
     pub poll_notifier: &'a dyn PollNotifier,
     pub table: &'a mut wasmtime::component::ResourceTable,
