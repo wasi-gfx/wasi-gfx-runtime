@@ -1,28 +1,42 @@
+use std::sync::Arc;
+
 use wasmtime::{bail, component::ResourceTable};
 
-use crate::wasi::webgpu::webgpu;
+use crate::{types, wasi::webgpu::webgpu};
 
 pub trait ToCore<T> {
     fn to_core(self, table: &ResourceTable) -> T;
 }
 
-impl<T> ToCore<T> for wasmtime::component::Resource<T>
-where
-    T: Copy + 'static,
-{
-    fn to_core(self, table: &ResourceTable) -> T {
-        *table.get(&self).unwrap()
-    }
+macro_rules! impl_to_core_for_resource {
+    ($($ty:ident { $field:ident: $core:ty }),* $(,)?) => {
+        $(
+            impl ToCore<Arc<$core>> for wasmtime::component::Resource<types::$ty> {
+                fn to_core(self, table: &ResourceTable) -> Arc<$core> {
+                    Arc::clone(&table.get(&self).unwrap().$field)
+                }
+            }
+        )*
+    };
 }
 
-impl<I> ToCore<I> for wasmtime::component::Resource<crate::Owned<I>>
-where
-    I: crate::Release + Send + 'static,
-{
-    fn to_core(self, table: &ResourceTable) -> I {
-        **table.get(&self).unwrap()
-    }
-}
+impl_to_core_for_resource!(
+    BindGroupLayout {
+        bind_group_layout: wgpu_core::binding_model::BindGroupLayout
+    },
+    PipelineLayout {
+        pipeline_layout: wgpu_core::binding_model::PipelineLayout
+    },
+    Sampler {
+        sampler: wgpu_core::resource::Sampler
+    },
+    ShaderModule {
+        shader_module: wgpu_core::pipeline::ShaderModule
+    },
+    TextureView {
+        texture_view: wgpu_core::resource::TextureView
+    },
+);
 
 impl ToCore<wgpu_types::Extent3d> for webgpu::GpuExtent3D {
     fn to_core(self, _table: &ResourceTable) -> wgpu_types::Extent3d {
@@ -40,7 +54,7 @@ impl ToCore<wgpu_core::binding_model::BufferBinding> for webgpu::GpuBufferBindin
         let buffer = table.get(&self.buffer).unwrap();
         // https://www.w3.org/TR/webgpu/#dictdef-gpubufferbinding
         wgpu_core::binding_model::BufferBinding {
-            buffer: *buffer.buffer_id,
+            buffer: Arc::clone(&buffer.buffer),
             offset: self.offset.unwrap_or(0),
             size: self.size,
         }
@@ -71,11 +85,14 @@ impl<'a> ToCore<wgpu_core::pipeline::ShaderModuleDescriptor<'a>>
     }
 }
 
-impl<'a> ToCore<wgpu_core::resource::TextureViewDescriptor<'a>>
+impl<'a> ToCore<wasmtime::Result<wgpu_core::resource::TextureViewDescriptor<'a>>>
     for webgpu::GpuTextureViewDescriptor
 {
-    fn to_core(self, _table: &ResourceTable) -> wgpu_core::resource::TextureViewDescriptor<'a> {
-        wgpu_core::resource::TextureViewDescriptor {
+    fn to_core(
+        self,
+        _table: &ResourceTable,
+    ) -> wasmtime::Result<wgpu_core::resource::TextureViewDescriptor<'a>> {
+        Ok(wgpu_core::resource::TextureViewDescriptor {
             label: self.label.map(|l| l.into()),
             format: self.format.map(|f| f.into()),
             dimension: self.dimension.map(|d| d.into()),
@@ -91,7 +108,44 @@ impl<'a> ToCore<wgpu_core::resource::TextureViewDescriptor<'a>>
                 array_layer_count: self.array_layer_count,
             },
             usage: self.usage.map(|usage| usage.try_into().unwrap()),
+            // https://www.w3.org/TR/webgpu/#dom-gputextureviewdescriptor-swizzle
+            // From the spec:
+            // > swizzle, of type DOMString, defaulting to "rgba"
+            swizzle: texture_component_swizzle(self.swizzle.as_deref().unwrap_or("rgba"))?,
+        })
+    }
+}
+
+/// Parses `GPUTextureViewDescriptor.swizzle`.
+///
+/// https://www.w3.org/TR/webgpu/#abstract-opdef-validate-swizzle-string
+/// From the spec:
+/// > 1. If swizzle does not match the [ECMAScript] regexp `^[rgba01]{4}$`:
+/// >     1. Throw a TypeError.
+///
+/// `create-view` can't return a `TypeError` yet, so an invalid swizzle traps.
+/// TODO: return TypeError once able to
+fn texture_component_swizzle(
+    swizzle: &str,
+) -> wasmtime::Result<wgpu_types::TextureComponentSwizzle> {
+    fn component(c: char) -> Option<wgpu_types::ComponentSwizzle> {
+        match c {
+            'r' => Some(wgpu_types::ComponentSwizzle::R),
+            'g' => Some(wgpu_types::ComponentSwizzle::G),
+            'b' => Some(wgpu_types::ComponentSwizzle::B),
+            'a' => Some(wgpu_types::ComponentSwizzle::A),
+            '0' => Some(wgpu_types::ComponentSwizzle::Zero),
+            '1' => Some(wgpu_types::ComponentSwizzle::One),
+            _ => None,
         }
+    }
+    let components = swizzle.chars().map(component).collect::<Option<Vec<_>>>();
+    match components.as_deref() {
+        // https://www.w3.org/TR/webgpu/#dom-gputextureviewdescriptor-swizzle
+        // From the spec:
+        // > When accessed by a shader, the red/green/blue/alpha channels are replaced by the value corresponding to the component specified in swizzle[0], swizzle[1], swizzle[2], and swizzle[3], respectively
+        Some(&[r, g, b, a]) => Ok(wgpu_types::TextureComponentSwizzle { r, g, b, a }),
+        _ => bail!("TypeError: invalid texture component swizzle {swizzle:?}"),
     }
 }
 
@@ -108,8 +162,7 @@ impl<'a> ToCore<wgpu_core::binding_model::PipelineLayoutDescriptor<'a>>
                 .bind_group_layouts
                 .into_iter()
                 .map(|bind_group_layout| {
-                    bind_group_layout
-                        .map(|bind_group_layout| **table.get(&bind_group_layout).unwrap())
+                    bind_group_layout.map(|bind_group_layout| bind_group_layout.to_core(table))
                 })
                 .collect::<Vec<_>>()
                 .into(),
@@ -232,7 +285,7 @@ impl<'a> ToCore<wgpu_core::pipeline::FragmentState<'a>> for webgpu::GpuFragmentS
     fn to_core(self, table: &ResourceTable) -> wgpu_core::pipeline::FragmentState<'a> {
         wgpu_core::pipeline::FragmentState {
             stage: wgpu_core::pipeline::ProgrammableStageDescriptor {
-                module: *table.get(&self.module).unwrap().shader_module_id,
+                module: self.module.to_core(table),
                 entry_point: self.entry_point.map(|ep| ep.into()),
                 constants: self
                     .constants
@@ -303,7 +356,7 @@ impl<'a> ToCore<wgpu_core::pipeline::VertexState<'a>> for webgpu::GpuVertexState
         // https://www.w3.org/TR/webgpu/#dictdef-gpuvertexstate
         wgpu_core::pipeline::VertexState {
             stage: wgpu_core::pipeline::ProgrammableStageDescriptor {
-                module: *table.get(&self.module).unwrap().shader_module_id,
+                module: self.module.to_core(table),
                 entry_point: self.entry_point.map(|e| e.into()),
                 constants: self
                     .constants
@@ -384,6 +437,7 @@ impl<'a> ToCore<wgpu_types::TextureDescriptor<wgpu_core::Label<'a>, Vec<wgpu_typ
                         .collect()
                 })
                 .unwrap_or_default(),
+            texture_binding_view_dimension: self.texture_binding_view_dimension.map(|d| d.into()),
         }
     }
 }
@@ -419,7 +473,8 @@ impl<'a> ToCore<wgpu_core::resource::SamplerDescriptor<'a>> for webgpu::GpuSampl
             lod_min_clamp: self.lod_min_clamp.unwrap_or(0.0),
             lod_max_clamp: self.lod_max_clamp.unwrap_or(32.0),
             compare: self.compare.map(|compare| compare.into()),
-            // TODO: make sure that anisotropy_clamp actually corresponds to maxAnisotropy
+            // anisotropy_clamp corresponds to maxAnisotropy
+            // https://github.com/gfx-rs/wgpu/blob/2cbe919ce41d8ce7d82481485e553ed2ac84ec07/wgpu/src/backend/webgpu.rs#L2736
             anisotropy_clamp: self.max_anisotropy.unwrap_or(1),
             // border_color is not present in WebGPU
             border_color: None,
@@ -440,13 +495,13 @@ impl<'a> ToCore<wgpu_types::CommandBufferDescriptor<wgpu_core::Label<'a>>>
     }
 }
 
-impl<'a> ToCore<wasmtime::Result<wgpu_core::binding_model::BindGroupLayoutDescriptor<'a>>>
+type BindGroupLayoutDescriptor<'a> =
+    wgpu_core::binding_model::BindGroupLayoutDescriptor<'a, wgpu_types::BindGroupLayoutEntry>;
+
+impl<'a> ToCore<wasmtime::Result<BindGroupLayoutDescriptor<'a>>>
     for webgpu::GpuBindGroupLayoutDescriptor
 {
-    fn to_core(
-        self,
-        table: &ResourceTable,
-    ) -> wasmtime::Result<wgpu_core::binding_model::BindGroupLayoutDescriptor<'a>> {
+    fn to_core(self, table: &ResourceTable) -> wasmtime::Result<BindGroupLayoutDescriptor<'a>> {
         Ok(wgpu_core::binding_model::BindGroupLayoutDescriptor {
             label: self.label.map(|l| l.into()),
             entries: self
@@ -548,32 +603,11 @@ impl ToCore<wgpu_types::BindingType> for webgpu::GpuStorageTextureBindingLayout 
     }
 }
 
-// see begin_render_pass
-// impl<'a> ToCore<wgpu_core::command::RenderPassDescriptor<'a>> for webgpu::GpuRenderPassDescriptor {
-//     fn to_core(self, table: &ResourceTable) -> wgpu_core::command::RenderPassDescriptor<'a> {
-//         wgpu_core::command::RenderPassDescriptor {
-//             label: self.label.map(|l| l.into()),
-//             color_attachments: self
-//                 .color_attachments
-//                 .into_iter()
-//                 .map(|c| Some(c.to_core(table)))
-//                 .collect::<Vec<_>>()
-//                 .into(),
-//             // depth_stencil_attachment: self.depth_stencil_attachment.map(|d| d.to_core(table)),
-//             // timestamp_writes: self.timestamp_writes,
-//             // occlusion_query_set: self.occlusion_query_set,
-//             // TODO: self.max_draw_count not used
-//         }
-//     }
-// }
+type RenderPassDepthStencilAttachment =
+    wgpu_core::command::RenderPassDepthStencilAttachment<Arc<wgpu_core::resource::TextureView>>;
 
-impl ToCore<wgpu_core::command::RenderPassDepthStencilAttachment<wgpu_core::id::TextureViewId>>
-    for webgpu::GpuRenderPassDepthStencilAttachment
-{
-    fn to_core(
-        self,
-        table: &ResourceTable,
-    ) -> wgpu_core::command::RenderPassDepthStencilAttachment<wgpu_core::id::TextureViewId> {
+impl ToCore<RenderPassDepthStencilAttachment> for webgpu::GpuRenderPassDepthStencilAttachment {
+    fn to_core(self, table: &ResourceTable) -> RenderPassDepthStencilAttachment {
         fn pass_channel_from_options<V>(
             load_op: Option<webgpu::GpuLoadOp>,
             store_op: Option<webgpu::GpuStoreOp>,
@@ -677,9 +711,7 @@ impl ToCore<Result<wgpu_types::Features, webgpu::RequestDeviceError>>
             .map(|feature| {
                 Ok(match feature {
                     webgpu::GpuFeatureName::CoreFeaturesAndLimits => {
-                        // TODO: enable once wgpu does
-                        // wgpu_types::FeaturesWebGPU::CORE_FEATURES_AND_LIMITS
-                        return Err(unsupported("core-features-and-limits"));
+                        wgpu_types::FeaturesWebGPU::CORE_FEATURES_AND_LIMITS
                     }
                     webgpu::GpuFeatureName::DepthClipControl => {
                         wgpu_types::FeaturesWebGPU::DEPTH_CLIP_CONTROL
@@ -746,9 +778,7 @@ impl ToCore<Result<wgpu_types::Features, webgpu::RequestDeviceError>>
                         wgpu_types::FeaturesWebGPU::PRIMITIVE_INDEX
                     }
                     webgpu::GpuFeatureName::TextureComponentSwizzle => {
-                        // TODO: enable once wgpu does
-                        // wgpu_types::FeaturesWebGPU::TEXTURE_COMPONENT_SWIZZLE
-                        return Err(unsupported("texture-component-swizzle"));
+                        wgpu_types::FeaturesWebGPU::TEXTURE_COMPONENT_SWIZZLE
                     }
                 })
             })
@@ -844,15 +874,13 @@ impl ToCore<Result<wgpu_types::Limits, webgpu::RequestDeviceError>>
                         }
                     }
                     "maxstoragebuffersinvertexstage" => {
-                        if let Some(_value) = value {
-                            // TODO: enable once added to wgpu
-                            // list.max_storage_buffers_in_vertex_stage = *value as u32;
+                        if let Some(value) = value {
+                            limits.max_storage_buffers_in_vertex_stage = *value as u32;
                         }
                     }
                     "maxstoragebuffersinfragmentstage" => {
-                        if let Some(_value) = value {
-                            // TODO: enable once added to wgpu
-                            // list.max_storage_buffers_in_fragment_stage = *value as u32;
+                        if let Some(value) = value {
+                            limits.max_storage_buffers_in_fragment_stage = *value as u32;
                         }
                     }
                     "maxstoragetexturespershaderstage" => {
@@ -861,15 +889,13 @@ impl ToCore<Result<wgpu_types::Limits, webgpu::RequestDeviceError>>
                         }
                     }
                     "maxstoragetexturesinvertexstage" => {
-                        if let Some(_value) = value {
-                            // TODO: enable once added to wgpu
-                            // limits.max_storage_textures_in_vertex_stage = *value as u32
+                        if let Some(value) = value {
+                            limits.max_storage_textures_in_vertex_stage = *value as u32;
                         }
                     }
                     "maxstoragetexturesinfragmentstage" => {
-                        if let Some(_value) = value {
-                            // TODO: enable once added to wgpu
-                            // limits.max_storage_textures_in_fragment_stage = *value as u32
+                        if let Some(value) = value {
+                            limits.max_storage_textures_in_fragment_stage = *value as u32;
                         }
                     }
                     "maxuniformbufferspershaderstage" => {
@@ -992,17 +1018,17 @@ impl ToCore<Result<wgpu_types::Limits, webgpu::RequestDeviceError>>
     }
 }
 
-impl ToCore<wgpu_types::TexelCopyTextureInfo<wgpu_core::id::TextureId>>
+impl ToCore<wgpu_types::TexelCopyTextureInfo<Arc<wgpu_core::resource::Texture>>>
     for webgpu::GpuTexelCopyTextureInfo
 {
     fn to_core(
         self,
         table: &ResourceTable,
-    ) -> wgpu_types::TexelCopyTextureInfo<wgpu_core::id::TextureId> {
+    ) -> wgpu_types::TexelCopyTextureInfo<Arc<wgpu_core::resource::Texture>> {
         let texture = table.get(&self.texture).unwrap();
         // https://www.w3.org/TR/webgpu/#gputexelcopytextureinfo
         wgpu_types::TexelCopyTextureInfo {
-            texture: *texture.texture_id,
+            texture: Arc::clone(&texture.texture),
             mip_level: self.mip_level.unwrap_or(0),
             origin: self.origin.map(|o| o.to_core(table)).unwrap_or_default(),
             aspect: self
@@ -1059,7 +1085,7 @@ impl<'a> ToCore<wgpu_core::pipeline::ProgrammableStageDescriptor<'a>>
         table: &ResourceTable,
     ) -> wgpu_core::pipeline::ProgrammableStageDescriptor<'a> {
         wgpu_core::pipeline::ProgrammableStageDescriptor {
-            module: *table.get(&self.module).unwrap().shader_module_id,
+            module: self.module.to_core(table),
             entry_point: self.entry_point.map(|ep| ep.into()),
             constants: self
                 .constants
@@ -1077,7 +1103,7 @@ impl<'a> ToCore<wgpu_core::pipeline::ProgrammableStageDescriptor<'a>>
 impl ToCore<wgpu_core::command::PassTimestampWrites> for webgpu::GpuComputePassTimestampWrites {
     fn to_core(self, table: &ResourceTable) -> wgpu_core::command::PassTimestampWrites {
         wgpu_core::command::PassTimestampWrites {
-            query_set: *table.get(&self.query_set).unwrap().query_set_id,
+            query_set: Arc::clone(&table.get(&self.query_set).unwrap().query_set),
             beginning_of_pass_write_index: self.beginning_of_pass_write_index,
             end_of_pass_write_index: self.end_of_pass_write_index,
         }
@@ -1087,23 +1113,23 @@ impl ToCore<wgpu_core::command::PassTimestampWrites> for webgpu::GpuComputePassT
 impl ToCore<wgpu_core::command::PassTimestampWrites> for webgpu::GpuRenderPassTimestampWrites {
     fn to_core(self, table: &ResourceTable) -> wgpu_core::command::PassTimestampWrites {
         wgpu_core::command::PassTimestampWrites {
-            query_set: *table.get(&self.query_set).unwrap().query_set_id,
+            query_set: Arc::clone(&table.get(&self.query_set).unwrap().query_set),
             beginning_of_pass_write_index: self.beginning_of_pass_write_index,
             end_of_pass_write_index: self.end_of_pass_write_index,
         }
     }
 }
 
-impl ToCore<wgpu_types::TexelCopyBufferInfo<wgpu_core::id::BufferId>>
+impl ToCore<wgpu_types::TexelCopyBufferInfo<Arc<wgpu_core::resource::Buffer>>>
     for webgpu::GpuTexelCopyBufferInfo
 {
     fn to_core(
         self,
         table: &ResourceTable,
-    ) -> wgpu_types::TexelCopyBufferInfo<wgpu_core::id::BufferId> {
+    ) -> wgpu_types::TexelCopyBufferInfo<Arc<wgpu_core::resource::Buffer>> {
         // https://www.w3.org/TR/webgpu/#gputexelcopybufferlayout
         wgpu_types::TexelCopyBufferInfo {
-            buffer: *table.get(&self.buffer).unwrap().buffer_id,
+            buffer: Arc::clone(&table.get(&self.buffer).unwrap().buffer),
             layout: wgpu_types::TexelCopyBufferLayout {
                 offset: self.offset.unwrap_or(0),
                 bytes_per_row: self.bytes_per_row,
@@ -1153,7 +1179,6 @@ impl<'a> ToCore<wgpu_types::QuerySetDescriptor<wgpu_core::Label<'a>>>
             ty: match self.type_ {
                 webgpu::GpuQueryType::Occlusion => wgpu_types::QueryType::Occlusion,
                 webgpu::GpuQueryType::Timestamp => wgpu_types::QueryType::Timestamp,
-                // TODO: Why is PipelineStatistics missing?
             },
             count: self.count,
         }
@@ -1166,6 +1191,67 @@ impl<'a> ToCore<wgpu_core::command::RenderBundleDescriptor<'a>>
     fn to_core(self, _table: &ResourceTable) -> wgpu_core::command::RenderBundleDescriptor<'a> {
         wgpu_core::command::RenderBundleDescriptor {
             label: self.label.map(|l| l.into()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn texture_component_swizzle_parses_valid_swizzles() {
+        use wgpu_types::ComponentSwizzle::{self, A, B, G, One, R, Zero};
+        fn swizzle(
+            r: ComponentSwizzle,
+            g: ComponentSwizzle,
+            b: ComponentSwizzle,
+            a: ComponentSwizzle,
+        ) -> wgpu_types::TextureComponentSwizzle {
+            wgpu_types::TextureComponentSwizzle { r, g, b, a }
+        }
+        assert_eq!(
+            texture_component_swizzle("rgba").unwrap(),
+            wgpu_types::TextureComponentSwizzle::default()
+        );
+        assert_eq!(
+            texture_component_swizzle("abgr").unwrap(),
+            swizzle(A, B, G, R)
+        );
+        assert_eq!(
+            texture_component_swizzle("01rr").unwrap(),
+            swizzle(Zero, One, R, R)
+        );
+        assert_eq!(
+            texture_component_swizzle("1111").unwrap(),
+            swizzle(One, One, One, One)
+        );
+    }
+
+    #[test]
+    fn texture_component_swizzle_rejects_invalid_swizzles() {
+        // From the CTS: api/validation/capability_checks/features/texture_component_swizzle.spec.ts
+        for swizzle in [
+            "",
+            "rgbA",
+            "RGBA",
+            "rgb",
+            "rgba01",
+            "ɲgba",
+            "ɲɧɢɡ",
+            "𝐫𝐠𝐛𝐚",
+            "ｒｇｂａ",
+            "ʳᵍᵇᵃ",
+            "000",
+            "00000",
+            "1234",
+            "true",
+            "null",
+        ] {
+            assert!(
+                texture_component_swizzle(swizzle).is_err(),
+                "{swizzle:?} should be rejected"
+            );
         }
     }
 }

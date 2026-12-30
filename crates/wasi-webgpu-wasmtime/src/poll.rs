@@ -12,7 +12,7 @@ use std::{
     time::Duration,
 };
 
-use wgpu_core::global::Global;
+use wgpu_core::instance::Instance;
 
 /// unit-newtype passed to [`PollNotifier::notify`] when runtime asks embedder to poll
 #[derive(Debug)]
@@ -59,7 +59,7 @@ impl Default for PollDevicesConfig {
 ///
 /// NOTE: This function blocks the thread.
 pub fn poll_devices_loop(
-    instance: &Global,
+    instance: &Instance,
     requests: Receiver<PollDevicesRequest>,
     config: PollDevicesConfig,
 ) {
@@ -98,7 +98,7 @@ pub fn poll_devices_loop(
 
 /// Creates a new thread with [`std::thread`] and runs [`poll_devices_loop`] on it.
 pub fn spawn_poll_devices_thread(
-    instance: Arc<Global>,
+    instance: Arc<Instance>,
     config: PollDevicesConfig,
 ) -> io::Result<(MpscPollNotifier, JoinHandle<()>)> {
     let (sender, requests) = mpsc::channel();
@@ -111,7 +111,7 @@ pub fn spawn_poll_devices_thread(
 /// Like [`spawn_poll_devices_thread`], but runs the loop on tokio's blocking thread pool. Panics if called outside a tokio runtime.
 #[cfg(feature = "tokio")]
 pub fn spawn_poll_devices_tokio_thread(
-    instance: Arc<Global>,
+    instance: Arc<Instance>,
     config: PollDevicesConfig,
 ) -> (MpscPollNotifier, tokio::task::JoinHandle<()>) {
     let (sender, requests) = mpsc::channel();

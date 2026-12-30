@@ -36,7 +36,7 @@ wasmtime::component::bindgen!({
 });
 
 struct HostState {
-    instance: Arc<wgpu_core::global::Global>,
+    instance: Arc<wgpu_core::instance::Instance>,
     poll_notifier: MpscPollNotifier,
     webgpu_options: WasiWebGpuOptions,
     main_thread_proxy: Arc<surface_wasmtime::winit::WasiWinitEventLoopProxy>,
@@ -44,17 +44,18 @@ struct HostState {
 
 impl HostState {
     fn new(main_thread_proxy: surface_wasmtime::winit::WasiWinitEventLoopProxy) -> Self {
-        let instance = Arc::new(wgpu_core::global::Global::new(
+        let instance = wgpu_core::instance::Instance::new(
             "webgpu",
             wgpu_types::InstanceDescriptor {
                 backends: wgpu_types::Backends::all(),
-                flags: wgpu_types::InstanceFlags::from_build_config(),
+                flags: wgpu_types::InstanceFlags::from_build_config()
+                    | wgpu_types::InstanceFlags::STRICT_WEBGPU_COMPLIANCE,
                 backend_options: Default::default(),
                 memory_budget_thresholds: Default::default(),
                 display: None,
             },
             None,
-        ));
+        );
         let (poll_notifier, _poll_thread) =
             spawn_poll_devices_thread(Arc::clone(&instance), Default::default())
                 .expect("failed to spawn the poll thread");
@@ -78,8 +79,8 @@ impl HostState {
 }
 
 struct WorkloadState {
-    instance: Arc<wgpu_core::global::Global>,
     table: ResourceTable,
+    instance: Arc<wgpu_core::instance::Instance>,
     poll_notifier: MpscPollNotifier,
     wasi_ctx: WasiCtx,
     webgpu_options: WasiWebGpuOptions,
@@ -187,9 +188,7 @@ async fn main() -> anyhow::Result<()> {
     let component =
         Component::from_file(&engine, &wasm_path).context("Component file not found")?;
 
-    let instance = Example::instantiate_async(&mut store, &component, &linker)
-        .await
-        .unwrap();
+    let instance = Example::instantiate_async(&mut store, &component, &linker).await?;
 
     tokio::spawn(async move {
         instance.func_start().call_async(store, ()).await.unwrap();
