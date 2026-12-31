@@ -1,10 +1,9 @@
-use core::slice;
 use futures::channel::oneshot;
 use shared::{FuturePipeMap, StreamPipeMap};
-use std::{borrow::Cow, collections::HashMap, fmt, sync::Arc};
+use std::{borrow::Cow, collections::HashMap, fmt, mem, sync::Arc};
 use wasmtime::{
     bail,
-    component::{Access, Accessor, FutureReader, Resource, StreamReader},
+    component::{Access, Accessor, FutureReader, Resource, ResourceTable, StreamReader},
 };
 use wgpu_types::error::{ErrorType, WebGpuError};
 
@@ -12,9 +11,9 @@ use crate::{
     to_core_conversions::ToCore,
     types::{
         BindGroup, BindGroupLayout, Buffer, CommandBuffer, CommandEncoder, CompilationInfo,
-        ComputePassEncoder, ComputePipeline, Device, PipelineLayout, QuerySet, Queue, RenderBundle,
-        RenderBundleEncoder, RenderPassEncoder, RenderPipeline, Sampler, ShaderModule, Texture,
-        TextureView, WgslLanguageFeatures,
+        ComputePassEncoder, ComputePipeline, Device, MapState, MappedRange, PipelineLayout,
+        QuerySet, Queue, RenderBundle, RenderBundleEncoder, RenderPassEncoder, RenderPipeline,
+        Sampler, ShaderModule, Texture, TextureView, WgslLanguageFeatures,
     },
     wasi::webgpu::webgpu,
     WasiWebGpuCtx, WasiWebGpuCtxView, PREFERRED_CANVAS_FORMAT,
@@ -287,18 +286,11 @@ impl<'a> webgpu::HostGpuDevice for WasiWebGpuCtx<'a> {
         let device = self.table.get(&device)?;
         let descriptor = descriptor.to_core(self.table);
 
-        let map_state = match descriptor.mapped_at_creation {
-            true => webgpu::GpuBufferMapState::Mapped,
-            false => webgpu::GpuBufferMapState::Unmapped,
-        };
-
         let buffer = device.device.create_buffer(&descriptor);
 
-        Ok(self.table.push(Buffer {
-            label,
-            buffer,
-            map_state,
-        })?)
+        Ok(self
+            .table
+            .push(Buffer::new(buffer, label, descriptor.mapped_at_creation)?)?)
     }
 
     fn create_texture(
@@ -2432,7 +2424,7 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         buffer: Resource<webgpu::GpuBuffer>,
     ) -> wasmtime::Result<webgpu::GpuBufferMapState> {
         let buffer = self.table.get(&buffer)?;
-        Ok(buffer.map_state)
+        Ok((&buffer.map_state).into())
     }
 
     fn get_mapped_range_get_with_copy(
@@ -2441,34 +2433,12 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<Result<Vec<u8>, webgpu::GetMappedRangeError>> {
-        let buffer = self.table.get(&buffer)?;
-        // https://www.w3.org/TR/webgpu/#dom-gpubuffer-getmappedrange
-        // From the spec:
-        // > 2. If any of the following conditions are unsatisfied, throw an OperationError and return.
-        // >  - this.[[mapping]] is not null.
-        // >  - offset is a multiple of 8.
-        // >  - rangeSize is a multiple of 4.
-        // >  - offset ≥ this.[[mapping]].range[0].
-        // >  - offset + rangeSize ≤ this.[[mapping]].range[1].
-        // >  - [offset, offset + rangeSize) does not overlap another range in this.[[mapping]].views.
-        let operation_error = |message: String| {
-            Ok(Err(webgpu::GetMappedRangeError {
-                kind: webgpu::GetMappedRangeErrorKind::OperationError,
-                message,
-            }))
+        let mapped_range = match mapped_range_in_table(self.table, &buffer, offset, size)? {
+            Ok(mapped_range) => mapped_range,
+            Err(e) => return Ok(Err(e)),
         };
-        if buffer.map_state != webgpu::GpuBufferMapState::Mapped {
-            return operation_error("buffer is not mapped".to_string());
-        }
-        let mapping = match buffer.buffer.get_mapped_range(offset.unwrap_or(0), size) {
-            Ok(mapping) => mapping,
-            Err(e) => return operation_error(e.to_string()),
-        };
-        // Not `read_slice`, which panics unless the buffer is mapped for reading, while WebGPU allows reading a range mapped for writing. Reading through `ptr()` breaks the same wgpu-core rule: it works on Vulkan, DX12 and Metal, but is undefined behavior on GL.
-        // https://github.com/wasi-gfx/wasi-gfx-runtime/issues/194
-        // The range is mapped into host memory, so its length fits in a `usize`.
-        let data = unsafe { slice::from_raw_parts(mapping.ptr().as_ptr(), mapping.len() as usize) };
-        Ok(Ok(data.to_vec()))
+        let mapped_range = self.table.get(&mapped_range)?;
+        Ok(mapped_range.get_with_copy())
     }
 
     fn get_mapped_range_set_with_copy(
@@ -2478,73 +2448,80 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
         offset: Option<webgpu::GpuSize64>,
         size: Option<webgpu::GpuSize64>,
     ) -> wasmtime::Result<Result<(), webgpu::GetMappedRangeError>> {
-        let buffer = self.table.get(&buffer)?;
-        // https://www.w3.org/TR/webgpu/#dom-gpubuffer-getmappedrange
-        // From the spec:
-        // > 2. If any of the following conditions are unsatisfied, throw an OperationError and return.
-        // >  - this.[[mapping]] is not null.
-        // >  - offset is a multiple of 8.
-        // >  - rangeSize is a multiple of 4.
-        // >  - offset ≥ this.[[mapping]].range[0].
-        // >  - offset + rangeSize ≤ this.[[mapping]].range[1].
-        // >  - [offset, offset + rangeSize) does not overlap another range in this.[[mapping]].views.
-        let operation_error = |message: String| {
-            Ok(Err(webgpu::GetMappedRangeError {
-                kind: webgpu::GetMappedRangeErrorKind::OperationError,
-                message,
-            }))
+        let mapped_range = match mapped_range_in_table(self.table, &buffer, offset, size)? {
+            Ok(mapped_range) => mapped_range,
+            Err(e) => return Ok(Err(e)),
         };
-        if buffer.map_state != webgpu::GpuBufferMapState::Mapped {
-            return operation_error("buffer is not mapped".to_string());
-        }
-        let mapping = match buffer.buffer.get_mapped_range(offset.unwrap_or(0), size) {
-            Ok(mapping) => mapping,
-            Err(e) => return operation_error(e.to_string()),
-        };
-        // The range is mapped into host memory, so its length fits in a `usize`.
-        let range =
-            unsafe { slice::from_raw_parts_mut(mapping.ptr().as_ptr(), mapping.len() as usize) };
-        // Like `TypedArray.set` on the range: `data` fills its start, and a `RangeError` is thrown if it doesn't fit.
-        // https://tc39.es/ecma262/#sec-settypedarrayfromtypedarray
-        // From the spec:
-        // > 14. If sourceLength + targetOffset > targetLength, throw a RangeError exception.
-        let Some(range) = range.get_mut(..data.len()) else {
-            return Ok(Err(webgpu::GetMappedRangeError {
-                kind: webgpu::GetMappedRangeErrorKind::RangeError,
-                message: format!(
-                    "data length {} is longer than the mapped range length {}",
-                    data.len(),
-                    mapping.len(),
-                ),
-            }));
-        };
-        range.copy_from_slice(&data);
-        Ok(Ok(()))
+        let mapped_range = self.table.get_mut(&mapped_range)?;
+        Ok(mapped_range.set_with_copy(&data))
     }
 
     fn unmap(
         &mut self,
-        buffer: Resource<webgpu::GpuBuffer>,
+        buffer_resource: Resource<webgpu::GpuBuffer>,
     ) -> wasmtime::Result<Result<(), webgpu::UnmapError>> {
-        let buffer = self.table.get_mut(&buffer)?;
+        let buffer = self.table.get_mut(&buffer_resource)?;
+        // The guest's writes are in `contents`, so they're copied into wgpu-core's mapping before it's unmapped.
+        if let MapState::Mapped {
+            mapped_range,
+            map_mode: wgpu_types::MapMode::Write,
+            ..
+        } = &buffer.map_state
+        {
+            match buffer.buffer.get_mapped_range(
+                mapped_range.start,
+                Some(mapped_range.end - mapped_range.start),
+            ) {
+                Ok(mapping) => {
+                    let Some(contents) = &buffer.contents else {
+                        bail!("a valid buffer mapped for writing has no contents");
+                    };
+                    mapping.write_slice().copy_from_slice(
+                        &contents.lock().unwrap()
+                            [mapped_range.start as usize..mapped_range.end as usize],
+                    );
+                }
+                // https://www.w3.org/TR/webgpu/#dom-gpubuffer-unmap
+                // From the spec:
+                // > If any of the following conditions are unsatisfied, return.
+                // >  - this is valid to use with this.[[device]].
+                // So an invalid buffer, or one destroyed by its device being destroyed or lost, is skipped.
+                // `NotMapped` is skipped too: `map_async` sets `Mapped` even if an `unmap` cancelled the map before it resolved, so wgpu-core may have no mapping to write to.
+                Err(
+                    wgpu_core::resource::BufferAccessError::InvalidResource(_)
+                    | wgpu_core::resource::BufferAccessError::DestroyedResource(_)
+                    | wgpu_core::resource::BufferAccessError::NotMapped,
+                ) => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
         // https://www.w3.org/TR/webgpu/#dom-gpubuffer-unmap
         // From the spec:
         // > 2. If this.[[mapping]] is null:
         // >  1. Return.
         // So unmapping a buffer that isn't mapped does nothing.
         buffer.buffer.unmap();
-        buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
+        if !buffer
+            .buffer
+            .usage()
+            .contains(wgpu_types::BufferUsages::MAP_WRITE)
+        {
+            // can only be mapped-at-creation
+            buffer.contents = None;
+        }
+        detach_mapped_ranges(self.table, &buffer_resource)?;
         Ok(Ok(()))
     }
 
     fn destroy(&mut self, buffer: Resource<webgpu::GpuBuffer>) -> wasmtime::Result<()> {
-        let buffer = self.table.get_mut(&buffer)?;
-        buffer.buffer.destroy();
         // https://www.w3.org/TR/webgpu/#dom-gpubuffer-destroy
         // From the spec:
         // > 1. Call this.unmap().
         // wgpu-core unmaps the buffer, aborting any pending map, but the map state is tracked here.
-        buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
+        detach_mapped_ranges(self.table, &buffer)?;
+        let buffer = self.table.get_mut(&buffer)?;
+        buffer.buffer.destroy();
+        buffer.contents = None;
         Ok(())
     }
 
@@ -2562,9 +2539,85 @@ impl<'a> webgpu::HostGpuBuffer for WasiWebGpuCtx<'a> {
     }
 
     fn drop(&mut self, buffer: Resource<webgpu::GpuBuffer>) -> wasmtime::Result<()> {
+        detach_mapped_ranges(self.table, &buffer)?;
         self.table.delete(buffer)?;
         Ok(())
     }
+}
+
+// TODO: #85 once `get-mapped-range` returns a resource, bypass this function by calling `Buffer::get_mapped_range` directly
+fn mapped_range_in_table(
+    table: &mut ResourceTable,
+    buffer_resource: &Resource<webgpu::GpuBuffer>,
+    offset: Option<webgpu::GpuSize64>,
+    size: Option<webgpu::GpuSize64>,
+) -> wasmtime::Result<Result<Resource<MappedRange>, webgpu::GetMappedRangeError>> {
+    let buffer = table.get(buffer_resource)?;
+    let mapped_range = match buffer.get_mapped_range(offset, size)? {
+        Ok(mapped_range) => mapped_range,
+        Err(e) => return Ok(Err(e)),
+    };
+    let MapState::Mapped {
+        used_ranges: mapped_ranges,
+        ..
+    } = &buffer.map_state
+    else {
+        bail!("the buffer has a mapped range but isn't mapped");
+    };
+    let Some(range) = mapped_range.range() else {
+        bail!("a new mapped range is detached");
+    };
+    for existing in mapped_ranges {
+        let Some(existing_range) = table.get(existing)?.range() else {
+            continue;
+        };
+
+        // Lets the exact same range be mapped more than once, but overlapping rainges fail. See https://github.com/WebAssembly/wasi-webgpu/issues/85#issuecomment-8200142451
+
+        if existing_range == range {
+            return Ok(Ok(Resource::new_borrow(existing.rep())));
+        }
+        if existing_range.start < range.end && range.start < existing_range.end {
+            return Ok(Err(webgpu::GetMappedRangeError {
+                kind: webgpu::GetMappedRangeErrorKind::OperationError,
+                message: format!(
+                    "range {range:?} overlaps the mapped range {existing_range:?} without being equal to it"
+                ),
+            }));
+        }
+    }
+    let mapped_range = table.push_child(mapped_range, buffer_resource)?;
+    // `Resource` isn't `Clone`, and `mapped_ranges` needs the owned handle since `ResourceTable::delete` requires owned, so the caller gets a borrow.
+    let borrow = Resource::new_borrow(mapped_range.rep());
+    let buffer = table.get_mut(buffer_resource)?;
+    let MapState::Mapped {
+        used_ranges: mapped_ranges,
+        ..
+    } = &mut buffer.map_state
+    else {
+        bail!("the buffer has a mapped range but isn't mapped");
+    };
+    mapped_ranges.push(mapped_range);
+    Ok(Ok(borrow))
+}
+
+/// Sets the buffer's map state to unmapped, and detaches its mapped ranges.
+fn detach_mapped_ranges(
+    table: &mut ResourceTable,
+    buffer: &Resource<webgpu::GpuBuffer>,
+) -> wasmtime::Result<()> {
+    let buffer = table.get_mut(buffer)?;
+    if let MapState::Mapped {
+        used_ranges: mapped_ranges,
+        ..
+    } = mem::replace(&mut buffer.map_state, MapState::Unmapped)
+    {
+        for mapped_range in mapped_ranges {
+            // TODO: #85 once `get-mapped-range` returns a resource, the guest holds the mapped ranges, so set each to `Detached` and call `remove_child` on it instead.
+            table.delete(mapped_range)?;
+        }
+    }
+    Ok(())
 }
 
 impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
@@ -2618,7 +2671,7 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
                 .map_async(mode, offset, size, Some(callback))
                 .is_some();
             if pending {
-                buffer.map_state = webgpu::GpuBufferMapState::Pending;
+                buffer.map_state = MapState::Pending;
                 ctx.request_poll();
             }
             Ok(Ok((receiver, pending)))
@@ -2633,8 +2686,13 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
             let ctx = access.get();
             let buffer = ctx.table.get_mut(&buffer)?;
             Ok(match result {
-                Ok(Ok(_mode)) => {
-                    buffer.map_state = webgpu::GpuBufferMapState::Mapped;
+                Ok(Ok(mode)) => {
+                    let size = size.unwrap_or(buffer.buffer.size().saturating_sub(offset));
+                    buffer.map_state = MapState::Mapped {
+                        mapped_range: offset..offset + size,
+                        map_mode: mode,
+                        used_ranges: Vec::new(),
+                    };
                     Ok(())
                 }
                 // https://www.w3.org/TR/webgpu/#dom-gpubuffer-mapasync
@@ -2660,14 +2718,14 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
                     )),
                 )) => {
                     if pending {
-                        buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
+                        buffer.map_state = MapState::Unmapped;
                     }
                     Err(abort_error(e.to_string()))
                 }
                 // The callback was dropped without being called, so the map can't complete.
                 Err(e) => {
                     if pending {
-                        buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
+                        buffer.map_state = MapState::Unmapped;
                     }
                     Err(abort_error(e.to_string()))
                 }
@@ -2677,7 +2735,7 @@ impl<T: Send> webgpu::HostGpuBufferWithStore<T> for crate::HasWasiWebGpuCtx {
                 // >  Reject p with an OperationError.
                 Ok(Err(e)) => {
                     if pending {
-                        buffer.map_state = webgpu::GpuBufferMapState::Unmapped;
+                        buffer.map_state = MapState::Unmapped;
                     }
                     Err(operation_error(e.to_string()))
                 }
@@ -3869,14 +3927,22 @@ mod tests {
             Ok(())
         });
         assert!(err.is_none(), "{err:?}");
-        Buffer {
-            buffer: buffer.unwrap(),
-            label: String::new(),
-            map_state: match mapped_at_creation {
-                true => webgpu::GpuBufferMapState::Mapped,
-                false => webgpu::GpuBufferMapState::Unmapped,
-            },
-        }
+        Buffer::new(buffer.unwrap(), String::new(), mapped_at_creation).unwrap()
+    }
+
+    fn invalid_buffer(device: &Device, size: u64) -> Arc<wgpu_core::resource::Buffer> {
+        let mut buffer = None;
+        let err = validation_error(&device.error_handler, || {
+            buffer = Some(device.device.create_buffer(&wgpu_types::BufferDescriptor {
+                label: None,
+                size,
+                usage: wgpu_types::BufferUsages::empty(),
+                mapped_at_creation: true,
+            }));
+            Ok(())
+        });
+        assert!(err.is_some());
+        buffer.unwrap()
     }
 
     fn mapped_buffer(device: &Device) -> Buffer {
@@ -3909,10 +3975,27 @@ mod tests {
             .unwrap()
             .unwrap();
 
-        // Mapped, then the device is destroyed.
+        // An invalid buffer mapped at creation.
+        let buffer = ctx
+            .table
+            .push(Buffer::new(invalid_buffer(&device, 16), String::new(), true).unwrap())
+            .unwrap();
+        webgpu::HostGpuBuffer::unmap(&mut ctx, Resource::new_borrow(buffer.rep()))
+            .unwrap()
+            .unwrap();
+
+        // Mapped here, but wgpu-core's mapping is already gone.
+        let buffer = ctx.table.push(mapped_buffer(&device)).unwrap();
+        ctx.table.get(&buffer).unwrap().buffer.unmap();
+        webgpu::HostGpuBuffer::unmap(&mut ctx, Resource::new_borrow(buffer.rep()))
+            .unwrap()
+            .unwrap();
+
+        // Mapped, then the device is destroyed, and a poll destroys its buffers.
         let buffer = ctx.table.push(mapped_buffer(&device)).unwrap();
         let borrow = || Resource::<Buffer>::new_borrow(buffer.rep());
         device.device.destroy();
+        instance.poll_all_devices(false).unwrap();
         webgpu::HostGpuBuffer::unmap(&mut ctx, borrow())
             .unwrap()
             .unwrap();
@@ -3920,6 +4003,58 @@ mod tests {
             webgpu::HostGpuBuffer::map_state(&mut ctx, borrow()).unwrap(),
             webgpu::GpuBufferMapState::Unmapped
         );
+    }
+
+    #[test]
+    fn an_invalid_buffer_is_mapped_at_creation() {
+        let (instance, device) = noop_device();
+        let mut table = wasmtime::component::ResourceTable::new();
+        let buffer = table
+            .push(Buffer::new(invalid_buffer(&device, 16), String::new(), true).unwrap())
+            .unwrap();
+        let options = Default::default();
+        let mut ctx = WasiWebGpuCtx {
+            instance: &instance,
+            table: &mut table,
+            poll_notifier: &|_: crate::PollDevicesRequest| {},
+            options: &options,
+        };
+        let borrow = || Resource::<Buffer>::new_borrow(buffer.rep());
+
+        webgpu::HostGpuBuffer::get_mapped_range_set_with_copy(
+            &mut ctx,
+            borrow(),
+            vec![1, 2, 3, 4],
+            Some(8),
+            None,
+        )
+        .unwrap()
+        .unwrap();
+        let range = webgpu::HostGpuBuffer::get_mapped_range_get_with_copy(
+            &mut ctx,
+            borrow(),
+            Some(8),
+            Some(8),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(range, [1, 2, 3, 4, 0, 0, 0, 0]);
+
+        // Bigger than `maxBufferSize`, which traps.
+        let max_buffer_size = device.device.limits().max_buffer_size;
+        assert!(Buffer::new(
+            invalid_buffer(&device, max_buffer_size + 4),
+            String::new(),
+            true
+        )
+        .is_err());
+        // Keeps no contents, so it doesn't trap.
+        assert!(Buffer::new(
+            invalid_buffer(&device, max_buffer_size + 4),
+            String::new(),
+            false
+        )
+        .is_ok());
     }
 
     #[test]
@@ -4027,12 +4162,12 @@ mod tests {
         store: &mut wasmtime::Store<MapAsyncState>,
         buffer: u32,
     ) -> webgpu::GpuBufferMapState {
-        store
+        let buffer = store
             .data()
             .table
             .get(&Resource::<Buffer>::new_borrow(buffer))
-            .unwrap()
-            .map_state
+            .unwrap();
+        (&buffer.map_state).into()
     }
 
     fn assert_map_async_error(
@@ -4283,6 +4418,190 @@ mod tests {
                 webgpu::GetMappedRangeErrorKind::OperationError,
             );
         }
+    }
+
+    fn map(store: &mut wasmtime::Store<MapAsyncState>, buffer: u32, mode: webgpu::GpuMapMode) {
+        futures::executor::block_on(
+            store.run_concurrent(async |accessor| map_async(accessor, buffer, mode).await),
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    fn get_range(store: &mut wasmtime::Store<MapAsyncState>, buffer: u32) -> Vec<u8> {
+        webgpu::HostGpuBuffer::get_mapped_range_get_with_copy(
+            &mut store.data_mut().webgpu_ctx(),
+            Resource::new_borrow(buffer),
+            None,
+            None,
+        )
+        .unwrap()
+        .unwrap()
+    }
+
+    fn set_range(
+        store: &mut wasmtime::Store<MapAsyncState>,
+        buffer: u32,
+        data: Vec<u8>,
+        offset: u64,
+    ) {
+        webgpu::HostGpuBuffer::get_mapped_range_set_with_copy(
+            &mut store.data_mut().webgpu_ctx(),
+            Resource::new_borrow(buffer),
+            data,
+            Some(offset),
+            None,
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    fn unmap(store: &mut wasmtime::Store<MapAsyncState>, buffer: u32) {
+        webgpu::HostGpuBuffer::unmap(
+            &mut store.data_mut().webgpu_ctx(),
+            Resource::new_borrow(buffer),
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    #[test]
+    fn write_mappings_show_the_buffer_contents() {
+        let (instance, device) = noop_device();
+        let mut store = map_async_store(&instance, true);
+        let buffer = push_buffer(
+            &mut store,
+            &device,
+            wgpu_types::BufferUsages::MAP_WRITE | wgpu_types::BufferUsages::COPY_SRC,
+            true,
+        );
+
+        assert_eq!(get_range(&mut store, buffer), [0; 16]);
+        set_range(&mut store, buffer, vec![1, 2, 3, 4], 0);
+        unmap(&mut store, buffer);
+        map(&mut store, buffer, webgpu::GpuMapMode::WRITE);
+        assert_eq!(
+            get_range(&mut store, buffer),
+            [1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        );
+    }
+
+    #[test]
+    fn writes_to_a_read_mapping_are_discarded_at_unmap() {
+        let (instance, device) = noop_device();
+        let mut store = map_async_store(&instance, true);
+        let buffer = push_buffer(
+            &mut store,
+            &device,
+            wgpu_types::BufferUsages::MAP_READ,
+            false,
+        );
+
+        map(&mut store, buffer, webgpu::GpuMapMode::READ);
+        let contents = get_range(&mut store, buffer);
+        set_range(&mut store, buffer, vec![1, 2, 3, 4], 0);
+        let mut written = contents.clone();
+        written[..4].copy_from_slice(&[1, 2, 3, 4]);
+        assert_eq!(get_range(&mut store, buffer), written);
+        unmap(&mut store, buffer);
+        map(&mut store, buffer, webgpu::GpuMapMode::READ);
+        assert_eq!(get_range(&mut store, buffer), contents);
+    }
+
+    #[test]
+    fn contents_of_a_buffer_mapped_at_creation_are_dropped_at_unmap() {
+        let (instance, device) = noop_device();
+        let mut store = map_async_store(&instance, true);
+        let buffer = push_buffer(
+            &mut store,
+            &device,
+            wgpu_types::BufferUsages::COPY_DST,
+            true,
+        );
+
+        set_range(&mut store, buffer, vec![1, 2, 3, 4], 0);
+        assert_eq!(get_range(&mut store, buffer)[..4], [1, 2, 3, 4]);
+        unmap(&mut store, buffer);
+        let contents = &store
+            .data()
+            .table
+            .get(&Resource::<Buffer>::new_borrow(buffer))
+            .unwrap()
+            .contents;
+        assert!(contents.is_none());
+    }
+
+    #[test]
+    fn mapped_ranges_that_overlap_must_be_equal() {
+        let (instance, device) = noop_device();
+        let mut store = map_async_store(&instance, true);
+        let buffer = push_buffer(
+            &mut store,
+            &device,
+            wgpu_types::BufferUsages::MAP_READ,
+            false,
+        );
+        map(&mut store, buffer, webgpu::GpuMapMode::READ);
+        let mut get = |offset, size| {
+            webgpu::HostGpuBuffer::get_mapped_range_get_with_copy(
+                &mut store.data_mut().webgpu_ctx(),
+                Resource::new_borrow(buffer),
+                Some(offset),
+                Some(size),
+            )
+            .unwrap()
+            .map_err(|e| e.kind)
+        };
+
+        assert!(get(8, 8).is_ok());
+        // The same range again.
+        assert!(get(8, 8).is_ok());
+        // Next to it, and empty at its end.
+        assert!(get(0, 8).is_ok());
+        assert!(get(16, 0).is_ok());
+        // Inside it, and containing it.
+        for (offset, size) in [(8, 4), (0, 16)] {
+            assert!(matches!(
+                get(offset, size),
+                Err(webgpu::GetMappedRangeErrorKind::OperationError)
+            ));
+        }
+    }
+
+    #[test]
+    fn mapped_ranges_are_deleted_at_unmap_and_drop() {
+        let (instance, device) = noop_device();
+        let mut store = map_async_store(&instance, true);
+        let buffer = push_buffer(
+            &mut store,
+            &device,
+            wgpu_types::BufferUsages::MAP_READ,
+            false,
+        );
+        let table_len = store.data().table.len();
+
+        map(&mut store, buffer, webgpu::GpuMapMode::READ);
+        webgpu::HostGpuBuffer::get_mapped_range_get_with_copy(
+            &mut store.data_mut().webgpu_ctx(),
+            Resource::new_borrow(buffer),
+            Some(0),
+            Some(8),
+        )
+        .unwrap()
+        .unwrap();
+        set_range(&mut store, buffer, vec![1, 2, 3, 4], 8);
+        assert_eq!(store.data().table.len(), table_len + 2);
+        unmap(&mut store, buffer);
+        assert_eq!(store.data().table.len(), table_len);
+
+        map(&mut store, buffer, webgpu::GpuMapMode::READ);
+        get_range(&mut store, buffer);
+        webgpu::HostGpuBuffer::drop(
+            &mut store.data_mut().webgpu_ctx(),
+            Resource::new_own(buffer),
+        )
+        .unwrap();
+        assert_eq!(store.data().table.len(), table_len - 1);
     }
 
     /// Runs `f` inside a validation error scope and returns the error the
