@@ -989,7 +989,20 @@ impl<T: Send> webgpu::HostGpuAdapterWithStore<T> for crate::HasWasiWebGpuCtx {
                                 message,
                             })
                         }
-                        err => bail!("TODO: unhandled request device error: {:#?}", err),
+                        wgpu_core::instance::RequestDeviceError::ExperimentalFeaturesNotEnabled(
+                            _,
+                        ) => {
+                            // Unavailable features, as in step 1 above.
+                            Err(webgpu::RequestDeviceError {
+                                kind: webgpu::RequestDeviceErrorKind::TypeError,
+                                message,
+                            })
+                        }
+                        // The spec wants an already-lost device here, which we can't build.
+                        _ => Err(webgpu::RequestDeviceError {
+                            kind: webgpu::RequestDeviceErrorKind::OperationError,
+                            message,
+                        }),
                     }
                 }
             })
